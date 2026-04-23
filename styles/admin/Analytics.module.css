@@ -1,0 +1,138 @@
+/* Page Header */
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.pageTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #e0e0ff;
+  margin: 0 0 4px;
+}
+
+.pageSub {
+  font-size: 13px;
+  color: #6b6bbd;
+  margin: 0;
+}
+
+
+/* Notice Banner */
+.noticeBanner {
+  background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(168,85,247,0.08));
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+
+.noticeTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #c7d2fe;
+  margin-bottom: 6px;
+}
+
+.noticeBody {
+  font-size: 13px;
+  color: #9aa0ff;
+  line-height: 1.5;
+}
+
+
+/* Grid Layout */
+.placeholderGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+
+/* Card */
+.placeholderCard {
+  background: #13131f;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 18px;
+  position: relative;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.placeholderCard:hover {
+  border-color: rgba(99,102,241,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+
+/* Icon */
+.pIcon {
+  font-size: 26px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+
+/* Title */
+.pTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #d4d4ff;
+  margin-bottom: 6px;
+}
+
+
+/* Description */
+.pDesc {
+  font-size: 12.5px;
+  color: #7a7ab5;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+
+/* Endpoint */
+.pEndpoint {
+  display: block;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #a5b4fc;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+
+
+/* Badge */
+.pendingBadge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 10px;
+  padding: 3px 8px;
+  background: rgba(234,179,8,0.1);
+  border: 1px solid rgba(234,179,8,0.3);
+  border-radius: 999px;
+  color: #facc15;
+  font-weight: 600;
+}
+
+
+/* Responsive */
+@media (max-width: 600px) {
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .placeholderGrid {
+    grid-template-columns: 1fr;
+  }
+}

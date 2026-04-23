@@ -1,0 +1,350 @@
+.page { min-height: 100vh; }
+.container { max-width: 680px; margin: 0 auto; padding: 0 16px 30px; }
+
+.quizTop { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.progressStrip { flex: 1; }
+.progressTrack { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.progressDone { height: 100%; background: linear-gradient(90deg, var(--accent3), var(--accent)); border-radius: 99px; transition: width .5s ease; }
+.qCount { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.scoreChip { background: rgba(245,200,66,.12); color: var(--accent); border-radius: 99px; padding: 4px 12px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+
+.card {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 22px; padding: 28px 24px; margin-bottom: 20px;
+}
+
+.qType {
+  display: inline-block; background: rgba(78,205,196,.12); color: var(--accent3);
+  border-radius: 99px; padding: 3px 12px; font-size: .72rem; font-weight: 600;
+  letter-spacing: .05em; margin-bottom: 14px; text-transform: uppercase;
+}
+
+.question { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+.hint { font-size: .82rem; color: var(--muted); font-style: italic; margin-bottom: 22px; }
+
+.optionsGrid { display: flex; flex-direction: column; gap: 10px; }
+.optBtn {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 13px 16px; text-align: left; color: var(--text); cursor: pointer;
+  font-size: .9rem; transition: all .18s; display: flex; align-items: center; gap: 12px;
+}
+.optBtn:hover:not(:disabled) { border-color: var(--accent); background: rgba(245,200,66,.06); }
+.optBtn:disabled { cursor: default; }
+.selected { border-color: var(--accent3) !important; background: rgba(78,205,196,.07) !important; }
+.correct { border-color: var(--success) !important; background: rgba(61,220,132,.1) !important; }
+.wrong   { border-color: var(--fail) !important;    background: rgba(255,79,79,.08) !important; }
+.missed  { border-color: #f5a623 !important; background: rgba(245,166,35,.08) !important; }
+.multiHint { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; }
+
+.optLetter {
+  width: 28px; height: 28px; border-radius: 8px; background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .78rem; flex-shrink: 0;
+}
+
+.textRow { display: flex; gap: 10px; }
+.textInput {
+  flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 14px 16px; color: var(--text); font-size: .95rem;
+  outline: none; transition: border-color .2s;
+}
+.textInput:focus { border-color: var(--accent3); }
+.textInput.correct { border-color: var(--success); }
+.textInput.wrong   { border-color: var(--fail); }
+
+.checkBtn {
+  background: var(--accent); color: #000; border: none; border-radius: 12px;
+  padding: 14px 20px; font-weight: 700; cursor: pointer; font-size: .9rem;
+  transition: all .2s; white-space: nowrap;
+}
+.checkBtn:hover:not(:disabled) { background: #ffe066; }
+.checkBtn:disabled { opacity: .4; cursor: not-allowed; }
+
+.feedback {
+  border-radius: 12px; padding: 13px 16px; margin-top: 14px;
+  font-size: .9rem; font-weight: 600;
+}
+.feedOk  { background: rgba(61,220,132,.12); color: var(--success); border: 1px solid rgba(61,220,132,.25); }
+.feedBad { background: rgba(255,79,79,.12);  color: var(--fail);    border: 1px solid rgba(255,79,79,.25); }
+
+.explanation { font-size: .82rem; font-weight: 400; margin-top: 6px; opacity: .8; }
+
+.nextBtn {
+  display: block; width: 100%; margin-top: 16px;
+  background: linear-gradient(135deg, var(--accent3), #38b5ac);
+  color: #000; border: none; border-radius: 14px;
+  padding: 16px; font-family: var(--font-display); font-size: 1rem; font-weight: 800;
+  cursor: pointer; letter-spacing: .03em; transition: all .2s;
+}
+.nextBtn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+/* ── Streak Chip ── */
+.streakChip {
+  background: rgba(255,107,107,.15);
+  color: var(--accent2);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: pulse .6s ease;
+}
+
+/* ── Timer ── */
+.timerWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.timerBar {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.timerFill {
+  height: 100%;
+  border-radius: 99px;
+}
+.timerLabel {
+  font-size: .85rem;
+  font-weight: 800;
+  white-space: nowrap;
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Card top row ── */
+.cardTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Hint Button ── */
+.hintBtn {
+  background: rgba(245,200,66,.1);
+  color: var(--accent);
+  border: 1.5px solid rgba(245,200,66,.25);
+  border-radius: 99px;
+  padding: 4px 14px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.hintBtn:hover:not(:disabled) {
+  background: rgba(245,200,66,.2);
+  border-color: var(--accent);
+}
+.hintUsed {
+  background: rgba(122,127,153,.1) !important;
+  color: var(--muted) !important;
+  border-color: var(--border) !important;
+  cursor: default !important;
+}
+.hintDisabled {
+  opacity: .4;
+  cursor: not-allowed !important;
+}
+
+/* ── Hint Box ── */
+.hintBox {
+  background: rgba(245,200,66,.07);
+  border: 1px solid rgba(245,200,66,.2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hintLabel {
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.hintText {
+  font-size: .9rem;
+  color: var(--text);
+  font-style: italic;
+}
+.hintPenalty {
+  font-size: .72rem;
+  color: var(--accent2);
+  font-weight: 600;
+}
+
+/* ── Timeout message ── */
+.timeoutMsg {
+  background: rgba(255,79,79,.1);
+  color: var(--fail);
+  border: 1px solid rgba(255,79,79,.2);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+/* ── Feedback lines ── */
+.feedLine {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.explanationBox {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.06);
+  border-radius: 10px;
+  border-left: 3px solid rgba(255,255,255,.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.explanationLabel {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+.explanationText {
+  font-size: .88rem;
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: .9;
+}
+
+/* ── Hints remaining bar ── */
+.hintsBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.hintDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background .3s;
+}
+.hintDotUsed {
+  background: var(--border);
+}
+.hintsBarLabel {
+  font-size: .75rem;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+/* ── Mobile fixes ── */
+@media (max-width: 480px) {
+  .card { padding: 20px 16px; }
+  .question { font-size: 1rem; }
+  .textRow { flex-direction: column; }
+  .checkBtn { width: 100%; }
+  .timerLabel { font-size: .78rem; min-width: 36px; }
+}
+
+/* Skip button */
+.skipBtn {
+  display: block; width: 100%; margin-top: 10px;
+  background: transparent; color: var(--muted);
+  border: 1px dashed var(--border); border-radius: 10px;
+  padding: 10px; font-size: .82rem; font-weight: 600;
+  cursor: pointer; transition: all .2s; letter-spacing: .03em;
+}
+.skipBtn:hover { color: var(--text); border-color: var(--muted); }
+
+/* ── Countdown ── */
+.countdownOverlay {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 320px;
+}
+.countdownBox { text-align: center; }
+.countdownNum {
+  font-size: 6rem; font-weight: 900;
+  color: var(--accent);
+  animation: fadeUp .35s ease, pulse .6s ease;
+  line-height: 1; margin-bottom: 16px;
+}
+.countdownLabel {
+  font-size: 1.2rem; font-weight: 700;
+  color: var(--muted); letter-spacing: .05em;
+  animation: fadeUp .35s ease;
+}
+
+.timerWrap { margin-bottom: 16px; border-radius: 10px; padding: 6px 0; transition: background .3s; }
+.timerBar { height: 8px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+.timerFill { height: 100%; border-radius: 99px; }
+.timerLabel { font-size: .78rem; font-weight: 700; text-align: right; transition: color .3s; }
+.timerExpired {
+  background: rgba(255,71,87,.07);
+  border: 1px solid rgba(255,71,87,.2);
+  border-radius: 10px;
+  padding: 8px 12px;
+  animation: timerPulse 1s ease infinite;
+}
+@keyframes timerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,71,87,.3); }
+  50%       { box-shadow: 0 0 0 6px rgba(255,71,87,0); }
+}
+/* ── Bookmark ── */
+.bookmarkWrap { position: relative; }
+.bookmarkBtn {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: all .2s;
+  color: var(--text);
+}
+.bookmarkBtn:hover { border-color: var(--accent); background: rgba(78,205,196,.07); }
+.bookmarkActive { border-color: #f5c842 !important; background: rgba(245,200,66,.1) !important; }
+
+.bookmarkPicker {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+  z-index: 50;
+  min-width: 150px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+  flex-direction: column;
+  gap: 4px;
+}
+.bookmarkPicker { display: flex; }
+
+.bookmarkPickerBtn {
+  background: none;
+  border: none;
+  border-radius: 7px;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: .83rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+  transition: background .15s;
+  white-space: nowrap;
+}
+.bookmarkPickerBtn:hover { background: var(--surface); }

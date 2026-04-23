@@ -1,0 +1,91 @@
+/* styles/admin/QuestionForm.module.css */
+
+.pageHeader {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+}
+.pageTitle  { font-size: 20px; font-weight: 700; color: #e0e0ff; margin: 0 0 4px; }
+.pageSub    { font-size: 13px; color: #5555aa; margin: 0; }
+.backBtn    { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #9999cc; border-radius: 7px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: background 0.15s; }
+.backBtn:hover { background: rgba(255,255,255,0.08); }
+
+.formWrap   { max-width: 860px; display: flex; flex-direction: column; gap: 20px; }
+
+/* Type Selector */
+.typeSelector { background: #13131f; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 18px 20px; }
+.typeSelectorTitle { font-size: 13px; font-weight: 600; color: #8888cc; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+.typeGroup { margin-bottom: 12px; }
+.typeGroupLabel { font-size: 10px; font-weight: 700; color: #4d4d6a; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.typeChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.typeChip { padding: 4px 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; color: #7777aa; font-size: 12px; cursor: pointer; transition: all 0.12s; }
+.typeChip:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.2); color: #a5b4fc; }
+.typeChipActive { background: rgba(99,102,241,0.15); border-color: #6366f1; color: #a5b4fc; font-weight: 600; }
+
+/* Form Section */
+.formSection { background: #13131f; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 22px; }
+
+.formRow { margin-bottom: 16px; }
+.label   { display: block; font-size: 12px; font-weight: 600; color: #8888cc; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+.req     { color: #f87171; margin-left: 3px; }
+.hint    { font-weight: 400; text-transform: none; letter-spacing: 0; color: #4d4d6a; margin-left: 6px; font-size: 11px; }
+
+.input, .select, .textarea {
+  width: 100%; background: #0a0a14; border: 1px solid rgba(99,102,241,0.15);
+  border-radius: 7px; color: #c0c0e8; font-size: 13px; padding: 9px 12px;
+  transition: border-color 0.15s; box-sizing: border-box;
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: #6366f1; }
+.textarea { resize: vertical; line-height: 1.5; }
+.codeArea { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .grid3 { grid-template-columns: 1fr; } }
+
+/* Section Box */
+.sectionBox { border: 1px solid rgba(99,102,241,0.12); border-radius: 9px; padding: 16px; margin-top: 4px; }
+.sectionTitle { font-size: 13px; font-weight: 700; color: #9999cc; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.sectionHint { font-size: 11px; font-weight: 400; color: #4d4d6a; }
+
+/* Options */
+.optionList { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.optionRow  { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 7px; padding: 8px 12px; transition: border-color 0.15s; }
+.optionCorrect { border-color: rgba(34,197,94,0.25); background: rgba(34,197,94,0.04); }
+.optionLetter  { font-size: 12px; font-weight: 700; color: #5555aa; min-width: 18px; text-align: center; }
+.optionInput   { flex: 1; background: none; border: none; color: #c0c0e8; font-size: 13px; outline: none; }
+.correctLabel  { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #7777aa; white-space: nowrap; cursor: pointer; }
+.correctLabel input { cursor: pointer; }
+.removeBtn     { background: none; border: none; color: #f87171; cursor: pointer; font-size: 14px; padding: 2px 4px; border-radius: 4px; transition: background 0.12s; }
+.removeBtn:hover { background: rgba(239,68,68,0.1); }
+
+.addOptionBtn { background: rgba(99,102,241,0.08); border: 1px dashed rgba(99,102,241,0.2); border-radius: 6px; color: #7777cc; font-size: 12px; padding: 6px 14px; cursor: pointer; transition: all 0.15s; width: 100%; margin-top: 4px; }
+.addOptionBtn:hover { background: rgba(99,102,241,0.14); border-color: #6366f1; color: #a5b4fc; }
+
+.answerRow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+/* Image / upload */
+.uploadRow { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.uploadBtn { background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); color: #a5b4fc; border-radius: 7px; padding: 8px 14px; font-size: 12px; cursor: pointer; transition: background 0.15s; }
+.uploadBtn:hover { background: rgba(99,102,241,0.18); }
+.imgPreview { max-height: 60px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); }
+.audioUrl   { font-size: 11px; color: #4ade80; }
+
+/* Coding */
+.checkGrid { display: flex; flex-wrap: wrap; gap: 10px; }
+.checkLabel { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #9999cc; cursor: pointer; }
+.checkLabel input { cursor: pointer; }
+
+.infoBox {
+  background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.15);
+  border-radius: 7px; padding: 10px 14px; font-size: 12px; color: #7777cc; line-height: 1.5; margin-top: 10px;
+}
+.infoBox code { color: #a5b4fc; font-family: monospace; font-size: 11px; }
+.infoBox strong { color: #9999ee; }
+
+/* Submit */
+.errorBox   { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px; padding: 12px 16px; color: #f87171; font-size: 13px; }
+.successBox { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); border-radius: 8px; padding: 12px 16px; color: #4ade80; font-size: 13px; }
+
+.submitRow  { display: flex; gap: 12px; justify-content: flex-end; padding-top: 4px; }
+.cancelBtn  { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #7777aa; border-radius: 8px; padding: 10px 20px; font-size: 14px; cursor: pointer; }
+.submitBtn  { background: #6366f1; border: none; color: #fff; border-radius: 8px; padding: 10px 24px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+.submitBtn:hover:not(:disabled) { background: #5254d4; transform: translateY(-1px); }
+.submitBtn:disabled { opacity: 0.6; cursor: not-allowed; }

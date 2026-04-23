@@ -1,0 +1,75 @@
+/* ── Responsive Grid System ── */
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* Exam grid */
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* Actions grid */
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* Tablet → 640px+ */
+@media (min-width: 640px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .exam-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .actions-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .action-btn.primary {
+    grid-column: auto !important;
+  }
+}
+
+/* Desktop → 1024px+ */
+@media (min-width: 1024px) {
+  .exam-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Font scaling */
+@media (min-width: 640px) {
+  .hero-name { font-size: 32px !important; }
+  .page-title { font-size: 28px !important; }
+  .stat-value { font-size: 32px !important; }
+}
+
+@media (min-width: 1024px) {
+  .hero-name { font-size: 36px !important; }
+  .page-title { font-size: 32px !important; }
+}
+
+/* Padding scaling */
+@media (min-width: 640px) {
+  .home-content,
+  .content {
+    padding: 0 32px !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-content,
+  .content {
+    padding: 0 40px !important;
+  }
+}

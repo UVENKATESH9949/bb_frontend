@@ -1,0 +1,46 @@
+/* ── BrainBlitz Quiz System — Global CSS ── */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg:       #070b14;
+  --surface:  #0d1117;
+  --card:     #111827;
+  --border:   #1e293b;
+  --border2:  #2d3f55;
+  --text:     #f0f4ff;
+  --muted:    #64748b;
+  --sub:      #94a3b8;
+  --accent:   #3b82f6;
+  --accent2:  #6366f1;
+  --success:  #34d399;
+  --fail:     #ef4444;
+  --warn:     #f59e0b;
+  --green-bg: rgba(52,211,153,.08);
+  --red-bg:   rgba(239,68,68,.08);
+  --blue-bg:  rgba(59,130,246,.08);
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse  { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+
+.fadeUp { animation: fadeUp .3s ease forwards; }
