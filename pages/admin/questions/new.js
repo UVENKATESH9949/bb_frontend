@@ -27,7 +27,7 @@ function getEndpointForType(qType) {
   return QUESTION_TYPES.find(t => t.value === qType)?.endpoint || 'mcq';
 }
 
-const isMcqLike = (t) => ['MCQ', 'MULTI_CORRECT', 'TRUE_FALSE', 'SYNONYM_ANTONYM', 'ERROR_SPOTTING'].includes(t);
+const isMcqLike = (t) => ['MCQ', 'MULTI_CORRECT', 'SYNONYM_ANTONYM', 'ERROR_SPOTTING'].includes(t);
 const isFillBlank = (t) => ['FILL_BLANK', 'TEXT_ANSWER'].includes(t);
 const isArrangement = (t) => ['SENTENCE_ARRANGEMENT', 'PARA_JUMBLE'].includes(t);
 const isImage = (t) => ['MIRROR_IMAGE', 'WATER_IMAGE', 'IMAGE_MCQ', 'IMAGE_OPTIONS', 'PATTERN_MATRIX', 'ODD_ONE_OUT', 'FIGURE_SERIES'].includes(t);
@@ -193,6 +193,39 @@ function McqFields({ form, onChange }) {
         ))}
       </div>
       <button className={styles.addOptionBtn} onClick={addOption}>+ Add Option</button>
+    </div>
+  );
+}
+
+function TrueFalseFields({ form, onChange }) {
+  const options = [
+    { optionText: 'True', isCorrect: form.correctAnswer === 'True' },
+    { optionText: 'False', isCorrect: form.correctAnswer === 'False' },
+  ];
+
+  return (
+    <div className={styles.sectionBox}>
+      <div className={styles.sectionTitle}>Correct Answer</div>
+      {options.map((opt, i) => (
+        <div key={i} className={`${styles.optionRow} ${opt.isCorrect ? styles.optionCorrect : ''}`}>
+          <span className={styles.optionLetter}>{opt.optionText}</span>
+          <label className={styles.correctLabel}>
+            <input
+              type="radio"
+              name="trueFalseCorrect"
+              checked={opt.isCorrect}
+              onChange={() => {
+                onChange('correctAnswer', opt.optionText);
+                onChange('options', options.map(o => ({
+                  optionText: o.optionText,
+                  isCorrect: o.optionText === opt.optionText,
+                })));
+              }}
+            />
+            This is correct
+          </label>
+        </div>
+      ))}
     </div>
   );
 }
@@ -886,6 +919,13 @@ export default function AddQuestionPage() {
 
         {/* Type-specific fields */}
         {isMcqLike(qType) && <div className={styles.formSection}><McqFields form={form} onChange={onChange} /></div>}
+        {isMcqLike(qType) && <div className={styles.formSection}><McqFields form={form} onChange={onChange} /></div>}
+{qType === 'TRUE_FALSE' && (
+  <div className={styles.formSection}>
+    <TrueFalseFields form={form} onChange={onChange} />
+  </div>
+)}
+
         {isFillBlank(qType) && <div className={styles.formSection}><FillBlankFields form={form} onChange={onChange} /></div>}
         {isArrangement(qType) && <div className={styles.formSection}><ArrangementFields form={form} onChange={onChange} /></div>}
         {isImage(qType) && <div className={styles.formSection}><ImageFields form={form} onChange={onChange} /></div>}

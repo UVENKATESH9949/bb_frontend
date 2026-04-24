@@ -1,3 +1,6 @@
+ import QuestionMeta from './QuestionMeta'
+ import { LETTERS, parseJSON } from '../../utils/questionHelpers'
+
 /* ── 5b. True / False ── */
 export default function TrueFalseQuestion({ question, selectedAnswer, onAnswer, isMarked, onMark, showResult }) {
   const options  = question.options || [{ optionText: "True" }, { optionText: "False" }];

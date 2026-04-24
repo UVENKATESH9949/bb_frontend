@@ -1,7 +1,6 @@
  import QuestionMeta from './QuestionMeta'
 /* ── 5d. Fill Blank / Cloze ── */
-export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, onChangeText, onSubmit, textAnswer,isMarked, onMark, showResult }) {
-  const blanks    = question.fillBlankAnswers || [];
+export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, onChangeText, onSubmit, textAnswer, isMarked, onMark, showResult, hideSubmit }) {  const blanks    = question.fillBlankAnswers || [];
   const isSimple  = blanks.length === 0;
   const isMulti   = blanks.length > 1;
  
@@ -97,7 +96,7 @@ export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, 
           })}
         </div>
       )}
-      {!showResult && (
+      {!showResult && !hideSubmit && (
         <button
           onClick={onSubmit}
           disabled={!getValue(0)?.trim()}

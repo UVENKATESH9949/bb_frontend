@@ -1,8 +1,14 @@
 import McqQuestion from '../../components/questions/McqQuestion'
 import DIQuestion  from '../../components/questions/Diquestion'
+import MultiCorrectQuestion from '../../components/questions/Multicorrectquestion'
+import TrueFalseQuestion from '../../components/questions/Truefalsequestion'
+import FillBlankQuestion from '../../components/questions/FillBlankQuestion'
 
-const MCQ_TYPES = ['mcq']
-const DI_TYPES  = ['table_di', 'bar_chart_di', 'pie_chart_di', 'line_graph_di', 'caselet_di']
+const MCQ_TYPES          = ['mcq']
+const DI_TYPES           = ['table_di', 'bar_chart_di', 'pie_chart_di', 'line_graph_di', 'caselet_di']
+const MULTI_CORRECT_TYPES = ['multi_correct', ]
+const TRUE_FALSE_TYPES = ['true_false']
+const FILL_BLANK_TYPES = ['fill_blank']
 
 export default function MockQuestionRenderer({
   question,
@@ -42,17 +48,48 @@ export default function MockQuestionRenderer({
     )
   }
 
-  /*
-   * Mock phase 1:
-   * MCQ and DI types are active. Others wired one by one.
-   */
-  // import MultiCorrectQuestion from '../../components/questions/Multicorrectquestion'
-  // import FillBlankQuestion from '../../components/questions/FillBlankQuestion'
-  // import ArrangementQuestion from '../../components/questions/ArrangementQuestion'
-  // import CodeSnippetQuestion from '../../components/questions/CodeSnippetQuestion'
-  // import ImageQuestion from '../../components/questions/ImageQuestion'
-  // import WritingQuestion from '../../components/questions/WritingQuestion'
-  // import TrueFalseQuestion from '../../components/questions/Truefalsequestion'
+  if (MULTI_CORRECT_TYPES.includes(type)) {
+    return (
+      <MultiCorrectQuestion
+        question={question}
+        selectedAnswer={selectedAnswer}
+        onAnswer={onAnswer}
+        isMarked={isMarked}
+        onMark={onMark}
+        showResult={showResult}
+        hideMeta
+      />
+    )
+  }
+
+  if (TRUE_FALSE_TYPES.includes(type)) {
+    return (
+      <TrueFalseQuestion
+        question={question}
+        selectedAnswer={selectedAnswer}
+        onAnswer={onAnswer}
+        isMarked={isMarked}
+        onMark={onMark}
+        showResult={showResult}
+        hideMeta
+      />
+    )
+  }
+
+  if (FILL_BLANK_TYPES.includes(type)) {
+    return (
+      <FillBlankQuestion
+        question={question}
+        selectedAnswer={selectedAnswer}
+        onAnswer={onAnswer}
+        isMarked={isMarked}
+        onMark={onMark}
+        showResult={showResult}
+        hideSubmit={true}
+        hideMeta
+      />
+    )
+  }
 
   return (
     <div style={{
@@ -63,7 +100,7 @@ export default function MockQuestionRenderer({
       color: 'var(--text)',
       lineHeight: 1.6,
     }}>
-      This mock question type is temporarily disabled in phase 1. Only MCQ and DI questions are active right now.
+      This mock question type is temporarily disabled in phase 1. Only MCQ, DI and Multi-Correct questions are active right now.
     </div>
   )
 }

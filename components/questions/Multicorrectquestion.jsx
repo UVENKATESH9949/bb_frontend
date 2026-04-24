@@ -1,3 +1,5 @@
+ import QuestionMeta from './QuestionMeta'
+ import { LETTERS, parseJSON } from '../../utils/questionHelpers'
 /* ── 5c. Multi-Correct ── */
 export default function MultiCorrectQuestion({ question, selectedAnswer, onAnswer, isMarked, onMark, showResult }) {
   const options  = question.options || [];
