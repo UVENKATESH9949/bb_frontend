@@ -2,25 +2,43 @@ import { useState, useEffect } from 'react';
  import QuestionMeta from './QuestionMeta'
 
 /* ── 5e. Sentence Arrangement ── */
-export default function ArrangementQuestion({ question, selectedAnswer, onAnswer, onClickSegment, onSubmit, isMarked, onMark, showResult }) {  const parseJSON = (str, fallback) => { try { return JSON.parse(str) } catch { return fallback } }
-  const rawSegs = question.segments || parseJSON(question.arrangementQuestion?.segmentsJson || question.segmentsJson, []);
-  const correctOrder = question.correctOrder || question.arrangementQuestion?.correctOrder || "";
- 
-  const [items, setItems] = useState(() => {
-    if (selectedAnswer) {
-      return selectedAnswer.split("").map(letter => {
-        const idx = letter.charCodeAt(0) - 65;
-        return { id: idx, text: rawSegs[idx] || "", label: letter };
-      });
-    }
-    return rawSegs.map((text, i) => ({ id: i, text, label: String.fromCharCode(65 + i) })).sort(() => Math.random() - .5);
-  });
+export default function ArrangementQuestion({ question, selectedAnswer, onAnswer, onClickSegment, onSubmit, isMarked, onMark, showResult }) {
+    // const parseJSON = (str, fallback) => { try { return JSON.parse(str) } catch { return fallback } }
+  const parseJSON = (str, fallback) => { try { return JSON.parse(str) } catch { return fallback } }
+
+const rawSegs = question.segments || parseJSON(question.segmentsJson, []);
+
+const normalizedSegs = rawSegs.map((seg) =>
+  typeof seg === 'string'
+    ? { label: seg, text: seg }
+    : { label: seg.label, text: seg.text }
+);
+
+const correctOrder = question.correctOrder || question.arrangementQuestion?.correctOrder || "";
+
+const [items, setItems] = useState(() => {
+  if (selectedAnswer) {
+    return selectedAnswer.split("").map(letter => {
+      const seg = normalizedSegs.find(s => s.label === letter) || { label: letter, text: letter };
+      return { id: seg.label, text: seg.text, label: seg.label };
+    });
+  }
+  return [...normalizedSegs]
+    .map(seg => ({ id: seg.label, text: seg.text, label: seg.label }))
+    .sort(() => Math.random() - .5);
+});
   const [dragIdx, setDragIdx] = useState(null);
  
 //   useEffect(() => { 
 //   const fn = onAnswer || onClickSegment;
 //   if (typeof fn === 'function') fn(items.map(s => s.label).join(""));
 // }, [items]);
+
+useEffect(() => {
+  if (!onSubmit && typeof onAnswer === 'function') {
+    onAnswer(items.map(s => s.label).join(""));
+  }
+}, [items]);
  
   return (
     <div>
@@ -55,13 +73,12 @@ export default function ArrangementQuestion({ question, selectedAnswer, onAnswer
         })}
       </div>
 
-      {!showResult && (
+      {!showResult && onSubmit && (
   <button
     onClick={() => {
-  const orderStr = items.map(s => s.label).join("");
-  const fn = onSubmit || onAnswer;
-  if (typeof fn === 'function') fn(orderStr);
-}}
+      const orderStr = items.map(s => s.label).join("");
+      onSubmit(orderStr);
+    }}
     style={{
       width: '100%', padding: '13px', marginBottom: 12,
       background: 'var(--accent)', color: '#fff',

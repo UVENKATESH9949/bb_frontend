@@ -9,88 +9,88 @@ import { useAuth } from '../../../context/AuthContext'
 
 
 export default function MockTestPlayPage() {
-const router = useRouter()
-const { user } = useAuth()
-const { sessionId: id } = router.query
-const { attempt: initAttempt, test } = (() => {
-  try { return JSON.parse(sessionStorage.getItem('mockState') || '{}') } catch { return {} }
-})()
+  const router = useRouter()
+  const { user } = useAuth()
+  const { sessionId: id } = router.query
+  const { attempt: initAttempt, test } = (() => {
+    try { return JSON.parse(sessionStorage.getItem('mockState') || '{}') } catch { return {} }
+  })()
   const isDemoMode = !initAttempt || !test
   const activeTest = test || mockDemoTest
   const activeAttempt = initAttempt || mockDemoAttempt
 
-  const [attempt,    setAttempt]    = useState(activeAttempt)
-  const [current,    setCurrent]    = useState(0)
-  const [answers,    setAnswers]    = useState({})
-  const [marked,     setMarked]     = useState({})
+  const [attempt, setAttempt] = useState(activeAttempt)
+  const [current, setCurrent] = useState(0)
+  const [answers, setAnswers] = useState({})
+  const [marked, setMarked] = useState({})
   const [submitting, setSubmitting] = useState(false)
-  const [panelOpen,  setPanelOpen]  = useState(true)
-  const [, setVisualAnswers]        = useState({})
+  const [panelOpen, setPanelOpen] = useState(true)
+  const [, setVisualAnswers] = useState({})
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false)
-const [showErrorModal,    setShowErrorModal]    = useState(false)
-const [errorMsg,          setErrorMsg]          = useState('')
+  const [showErrorModal, setShowErrorModal] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
   // ── Visual answers ──
 
   // ── Section state ──
-  const hasSections    = attempt?.sectionAttempts?.length > 0
-  const [currentSection,   setCurrentSection]   = useState(attempt?.currentSection || 0)
-  const [showSectionInstr, setShowSectionInstr]  = useState(false)
-  const [sectionSubmitting,setSectionSubmitting] = useState(false)
-  const [sectionResult,    setSectionResult]     = useState(null)
+  const hasSections = attempt?.sectionAttempts?.length > 0
+  const [currentSection, setCurrentSection] = useState(attempt?.currentSection || 0)
+  const [showSectionInstr, setShowSectionInstr] = useState(false)
+  const [sectionSubmitting, setSectionSubmitting] = useState(false)
+  const [sectionResult, setSectionResult] = useState(null)
 
   // ── Timers ──
-  const [overallTime,         setOverallTime]         = useState((activeTest?.timeLimitMinutes||60)*60)
-  const [sectionTime,         setSectionTime]         = useState(0)
-  const [sectionTimerActive,  setSectionTimerActive]  = useState(false)
+  const [overallTime, setOverallTime] = useState((activeTest?.timeLimitMinutes || 60) * 60)
+  const [sectionTime, setSectionTime] = useState(0)
+  const [sectionTimerActive, setSectionTimerActive] = useState(false)
   const overallTimerRef = useRef(null)
   const sectionTimerRef = useRef(null)
 
   // ── Anti-cheat ──
-  const [warnings,        setWarnings]        = useState(0)
-  const [warningMsg,      setWarningMsg]       = useState('')
-  const [showWarning,     setShowWarning]      = useState(false)
-  const [showExitConfirm, setShowExitConfirm]  = useState(false)
-  const [isFullscreen,    setIsFullscreen]     = useState(false)
+  const [warnings, setWarnings] = useState(0)
+  const [warningMsg, setWarningMsg] = useState('')
+  const [showWarning, setShowWarning] = useState(false)
+  const [showExitConfirm, setShowExitConfirm] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const MAX_WARNINGS = 3
 
-  const startRef       = useRef(Date.now())
-  const warningRef     = useRef(0)
-  const submittingRef  = useRef(false)
+  const startRef = useRef(Date.now())
+  const warningRef = useRef(0)
+  const submittingRef = useRef(false)
 
   // ─────────────────────────────────────────
   //  FULLSCREEN
   // ─────────────────────────────────────────
   const enterFullscreen = useCallback(() => {
     const el = document.documentElement
-    if (el.requestFullscreen)            el.requestFullscreen()
+    if (el.requestFullscreen) el.requestFullscreen()
     else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen()
-    else if (el.mozRequestFullScreen)    el.mozRequestFullScreen()
+    else if (el.mozRequestFullScreen) el.mozRequestFullScreen()
   }, [])
 
   const exitFullscreen = useCallback(() => {
-  try {
-    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen()
-    else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen()
-    else if (document.mozFullScreenElement && document.mozCancelFullScreen) document.mozCancelFullScreen()
-  } catch(e) {}
-}, [])
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen()
+      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen()
+      else if (document.mozFullScreenElement && document.mozCancelFullScreen) document.mozCancelFullScreen()
+    } catch (e) { }
+  }, [])
 
   useEffect(() => {
     const onFSChange = () => {
-      const fs = !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement)
+      const fs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement)
       setIsFullscreen(fs)
       if (!fs && !showExitConfirm && !submittingRef.current) {
         triggerWarning('⚠️ You exited fullscreen! Return immediately.')
       }
     }
-    document.addEventListener('fullscreenchange',       onFSChange)
+    document.addEventListener('fullscreenchange', onFSChange)
     document.addEventListener('webkitfullscreenchange', onFSChange)
-    document.addEventListener('mozfullscreenchange',    onFSChange)
+    document.addEventListener('mozfullscreenchange', onFSChange)
     return () => {
-      document.removeEventListener('fullscreenchange',       onFSChange)
+      document.removeEventListener('fullscreenchange', onFSChange)
       document.removeEventListener('webkitfullscreenchange', onFSChange)
-      document.removeEventListener('mozfullscreenchange',    onFSChange)
+      document.removeEventListener('mozfullscreenchange', onFSChange)
     }
   }, [showExitConfirm])
 
@@ -110,20 +110,20 @@ const [errorMsg,          setErrorMsg]          = useState('')
   // ─────────────────────────────────────────
   useEffect(() => {
     const onVisibility = () => { if (document.hidden && !submittingRef.current) triggerWarning('⚠️ Tab switch detected!') }
-    const onBlur       = () => { if (!submittingRef.current) triggerWarning('⚠️ Window focus lost!') }
-    const block        = e => e.preventDefault()
+    const onBlur = () => { if (!submittingRef.current) triggerWarning('⚠️ Window focus lost!') }
+    const block = e => e.preventDefault()
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('blur', onBlur)
-    document.addEventListener('copy',        block)
-    document.addEventListener('cut',         block)
-    document.addEventListener('paste',       block)
+    document.addEventListener('copy', block)
+    document.addEventListener('cut', block)
+    document.addEventListener('paste', block)
     document.addEventListener('contextmenu', block)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('blur', onBlur)
-      document.removeEventListener('copy',        block)
-      document.removeEventListener('cut',         block)
-      document.removeEventListener('paste',       block)
+      document.removeEventListener('copy', block)
+      document.removeEventListener('cut', block)
+      document.removeEventListener('paste', block)
       document.removeEventListener('contextmenu', block)
     }
   }, [])
@@ -138,7 +138,7 @@ const [errorMsg,          setErrorMsg]          = useState('')
     if (warningRef.current >= MAX_WARNINGS) {
       setWarningMsg('🚨 3 violations! Auto-submitting test...')
       setShowWarning(true)
-      setTimeout(() => handleSubmit(true,'violations'), 2500)
+      setTimeout(() => handleSubmit(true, 'violations'), 2500)
     }
   }, [])
 
@@ -149,7 +149,7 @@ const [errorMsg,          setErrorMsg]          = useState('')
     if (hasSections) return
     overallTimerRef.current = setInterval(() => {
       setOverallTime(t => {
-        if (t <= 1) { clearInterval(overallTimerRef.current); handleSubmit(true,'timeout'); return 0 }
+        if (t <= 1) { clearInterval(overallTimerRef.current); handleSubmit(true, 'timeout'); return 0 }
         return t - 1
       })
     }, 1000)
@@ -181,8 +181,8 @@ const [errorMsg,          setErrorMsg]          = useState('')
   }, [])
 
   const formatTime = (secs) => {
-    const m = Math.floor(secs/60), s = secs%60
-    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+    const m = Math.floor(secs / 60), s = secs % 60
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
   }
 
   // ─────────────────────────────────────────
@@ -196,7 +196,7 @@ const [errorMsg,          setErrorMsg]          = useState('')
   const localToGlobal = (localIdx) => {
     if (!hasSections) return localIdx
     let count = 0
-    for (let i=0;i<questions.length;i++) {
+    for (let i = 0; i < questions.length; i++) {
       if (questions[i].sectionIndex === currentSection) {
         if (count === localIdx) return i
         count++
@@ -205,31 +205,31 @@ const [errorMsg,          setErrorMsg]          = useState('')
     return localIdx
   }
 
-  const globalIdx            = localToGlobal(current)
-  const q                    = questions[globalIdx]
-  const currentSectionDef    = activeTest?.sections?.[currentSection]
-  const sectionAttempt       = attempt?.sectionAttempts?.[currentSection]
+  const globalIdx = localToGlobal(current)
+  const q = questions[globalIdx]
+  const currentSectionDef = activeTest?.sections?.[currentSection]
+  const sectionAttempt = attempt?.sectionAttempts?.[currentSection]
 
-  const selectAnswer = (ans)  => setAnswers(a => ({...a,[globalIdx]:ans}))
-  const toggleMark   = ()     => setMarked(m => ({...m,[globalIdx]:!m[globalIdx]}))
+  const selectAnswer = (ans) => setAnswers(a => ({ ...a, [globalIdx]: ans }))
+  const toggleMark = () => setMarked(m => ({ ...m, [globalIdx]: !m[globalIdx] }))
 
   const saveAnswer = (gIdx) => {
-  if (isDemoMode) return
-  const ans = answers[gIdx] ?? null
-  const question = questions[gIdx]
-  api.post(`/mock/${id}/answer?userId=${user?.id}`, {
-    sessionId: parseInt(id),
-    questionId: question?.id,
-    userAnswer: ans !== null ? String(ans) : null,
-    timeTakenSeconds: Math.round((Date.now() - startRef.current) / 1000),
-    isAttempted: ans !== null,
-    isMarkedReview: marked[gIdx] || false
-  }).catch(() => {})
-}
+    if (isDemoMode) return
+    const ans = answers[gIdx] ?? null
+    const question = questions[gIdx]
+    api.post(`/mock/${id}/answer?userId=${user?.id}`, {
+      sessionId: parseInt(id),
+      questionId: question?.id,
+      userAnswer: ans !== null ? String(ans) : null,
+      timeTakenSeconds: Math.round((Date.now() - startRef.current) / 1000),
+      isAttempted: ans !== null,
+      isMarkedReview: marked[gIdx] || false
+    }).catch(() => { })
+  }
 
   const saveAndNext = () => {
     saveAnswer(globalIdx)
-    if (current < sectionQuestions.length-1) setCurrent(c => c+1)
+    if (current < sectionQuestions.length - 1) setCurrent(c => c + 1)
   }
 
   const goTo = (localIdx) => {
@@ -240,19 +240,20 @@ const [errorMsg,          setErrorMsg]          = useState('')
   // ─────────────────────────────────────────
   //  SECTION SUBMIT
   // ─────────────────────────────────────────
-  const handleSectionSubmit = useCallback(async (sectionIdx, timedOut=false) => {
+  const handleSectionSubmit = useCallback(async (sectionIdx, timedOut = false) => {
     if (sectionSubmitting || submittingRef.current) return
     if (!timedOut) {
-      const unanswered = sectionQuestions.filter((_,li) => answers[localToGlobal(li)]===undefined).length
-if (unanswered > 0) {
-  setShowSubmitConfirm(true)
-  return
-}    }
+      const unanswered = sectionQuestions.filter((_, li) => answers[localToGlobal(li)] === undefined).length
+      if (unanswered > 0) {
+        setShowSubmitConfirm(true)
+        return
+      }
+    }
     setSectionSubmitting(true)
     stopSectionTimer()
-    for (let li=0;li<sectionQuestions.length;li++) saveAnswer(localToGlobal(li))
+    for (let li = 0; li < sectionQuestions.length; li++) saveAnswer(localToGlobal(li))
     const timeTaken = sectionAttempt?.startedAt
-      ? Math.round((Date.now()-new Date(sectionAttempt.startedAt).getTime())/1000) : 0
+      ? Math.round((Date.now() - new Date(sectionAttempt.startedAt).getTime()) / 1000) : 0
     if (isDemoMode) {
       setSectionSubmitting(false)
       handleSubmit(timedOut, timedOut ? 'timeout' : 'all_sections_done')
@@ -262,7 +263,7 @@ if (unanswered > 0) {
       const r = await api.post(`/mocktest/attempt/${attempt._id}/section-submit`, {
         sectionIndex: sectionIdx, timeTakenSeconds: timeTaken
       })
-      setSectionResult({...r.data.sectionResult, title:currentSectionDef?.title})
+      setSectionResult({ ...r.data.sectionResult, title: currentSectionDef?.title })
       if (r.data.hasNextSection) {
         const nextSectionDef = activeTest?.sections?.[r.data.nextSectionIndex]
         setCurrentSection(r.data.nextSectionIndex)
@@ -273,13 +274,14 @@ if (unanswered > 0) {
         else { setSectionResult(null); startSectionTimer(r.data.nextSectionIndex) }
       } else {
         setSectionSubmitting(false)
-        handleSubmit(false,'all_sections_done')
+        handleSubmit(false, 'all_sections_done')
       }
-    } catch(err) {
+    } catch (err) {
       setSectionSubmitting(false)
-setErrorMsg('Section submit failed: ' + (err.response?.data?.error || 'Unknown error'))
-setShowErrorModal(true)    }
-  }, [sectionSubmitting,sectionQuestions,answers,currentSection,sectionAttempt,currentSectionDef,attempt,stopSectionTimer,startSectionTimer,isDemoMode,activeTest])
+      setErrorMsg('Section submit failed: ' + (err.response?.data?.error || 'Unknown error'))
+      setShowErrorModal(true)
+    }
+  }, [sectionSubmitting, sectionQuestions, answers, currentSection, sectionAttempt, currentSectionDef, attempt, stopSectionTimer, startSectionTimer, isDemoMode, activeTest])
 
   const startCurrentSection = () => {
     setShowSectionInstr(false)
@@ -290,19 +292,19 @@ setShowErrorModal(true)    }
   // ─────────────────────────────────────────
   //  FULL SUBMIT
   // ─────────────────────────────────────────
-  const handleSubmit = useCallback(async (timedOut=false, reason='manual') => {
+  const handleSubmit = useCallback(async (timedOut = false, reason = 'manual') => {
     if (submittingRef.current) return
-    if (!timedOut && reason==='manual') {
-  setShowSubmitConfirm(true)
-  return
-}
+    if (!timedOut && reason === 'manual') {
+      setShowSubmitConfirm(true)
+      return
+    }
     submittingRef.current = true
     setSubmitting(true)
     clearInterval(overallTimerRef.current)
     clearInterval(sectionTimerRef.current)
-    try { exitFullscreen() } catch {}
+    try { exitFullscreen() } catch { }
     saveAnswer(globalIdx)
-    const timeTaken = Math.round((Date.now()-startRef.current)/1000)
+    const timeTaken = Math.round((Date.now() - startRef.current) / 1000)
     if (isDemoMode) {
       const questionsForResult = questions.map((item, index) => {
         const question = item.question
@@ -336,88 +338,89 @@ setShowErrorModal(true)    }
         return acc
       }, {})
 
-    //   navigate(`/mocktest/${id}/result`, {
-    //     state: {
-    //       test: activeTest,
-    //       result: {
-    //         status: timedOut ? 'timed_out' : 'submitted',
-    //         accuracy: questions.length ? Math.round((totalCorrect / questions.length) * 100) : 0,
-    //         totalCorrect,
-    //         totalWrong,
-    //         totalSkipped,
-    //         totalScore,
-    //         timeTakenSeconds: timeTaken,
-    //         violations: warningRef.current,
-    //         questions: questionsForResult,
-    //         byDifficulty,
-    //         bySubCategory: [],
-    //         demoMode: true,
-    //       },
-    //     },
-    //   })
+      //   navigate(`/mocktest/${id}/result`, {
+      //     state: {
+      //       test: activeTest,
+      //       result: {
+      //         status: timedOut ? 'timed_out' : 'submitted',
+      //         accuracy: questions.length ? Math.round((totalCorrect / questions.length) * 100) : 0,
+      //         totalCorrect,
+      //         totalWrong,
+      //         totalSkipped,
+      //         totalScore,
+      //         timeTakenSeconds: timeTaken,
+      //         violations: warningRef.current,
+      //         questions: questionsForResult,
+      //         byDifficulty,
+      //         bySubCategory: [],
+      //         demoMode: true,
+      //       },
+      //     },
+      //   })
 
-    const demoResult = {
-  test: activeTest,
-  result: {
-    status: timedOut ? 'timed_out' : 'submitted',
-    accuracy: questions.length ? Math.round((totalCorrect / questions.length) * 100) : 0,
-    totalCorrect,
-    totalWrong,
-    totalSkipped,
-    totalScore,
-    timeTakenSeconds: timeTaken,
-    violations: warningRef.current,
-    questions: questionsForResult,
-    byDifficulty,
-    bySubCategory: [],
-    demoMode: true,
-  },
-}
-sessionStorage.setItem('mockResult', JSON.stringify(demoResult))
-router.push(`/mock/${id}/MockTestResultPage`)
+      const demoResult = {
+        test: activeTest,
+        result: {
+          status: timedOut ? 'timed_out' : 'submitted',
+          accuracy: questions.length ? Math.round((totalCorrect / questions.length) * 100) : 0,
+          totalCorrect,
+          totalWrong,
+          totalSkipped,
+          totalScore,
+          timeTakenSeconds: timeTaken,
+          violations: warningRef.current,
+          questions: questionsForResult,
+          byDifficulty,
+          bySubCategory: [],
+          demoMode: true,
+        },
+      }
+      sessionStorage.setItem('mockResult', JSON.stringify(demoResult))
+      router.push(`/mock/${id}/MockTestResultPage`)
       return
     }
     try {
       const r = await api.post(`/mock/${id}/submit?userId=${user?.id}`, {
-  timeTakenSeconds: timeTaken, timedOut, violations: warningRef.current
-})
-console.log('Submit response:', r.data) // ← add this
-sessionStorage.setItem('mockResult', JSON.stringify({ 
-  result: r.data?.data ?? r.data, 
-  test: activeTest 
-}))
-router.push(`/mock/${id}/MockTestResultPage`)
-    } catch(err) {
+        timeTakenSeconds: timeTaken, timedOut, violations: warningRef.current
+      })
+      console.log('Submit response:', r.data) // ← add this
+      sessionStorage.setItem('mockResult', JSON.stringify({
+        result: r.data?.data ?? r.data,
+        test: activeTest
+      }))
+      router.push(`/mock/${id}/MockTestResultPage`)
+    } catch (err) {
       submittingRef.current = false
       setSubmitting(false)
-setErrorMsg('Submit failed: ' + (err.response?.data?.error || 'Unknown error'))
-setShowErrorModal(true)    }
-  }, [globalIdx,answers,marked,attempt,id,activeTest,exitFullscreen,isDemoMode,questions])
+      setErrorMsg('Submit failed: ' + (err.response?.data?.error || 'Unknown error'))
+      setShowErrorModal(true)
+    }
+  }, [globalIdx, answers, marked, attempt, id, activeTest, exitFullscreen, isDemoMode, questions])
 
   const handleExitRequest = () => setShowExitConfirm(true)
-  const confirmExit       = () => { setShowExitConfirm(false); handleSubmit(false,'user_exit') }
-  const cancelExit        = () => { setShowExitConfirm(false); enterFullscreen() }
-   
-  const confirmSubmit = () => {
-  setShowSubmitConfirm(false)
-  if (hasSections) handleSectionSubmit(currentSection, false)
-  else handleSubmit(false, 'manual')
-}
+  const confirmExit = () => { setShowExitConfirm(false); handleSubmit(false, 'user_exit') }
+  const cancelExit = () => { setShowExitConfirm(false); enterFullscreen() }
 
-const cancelSubmit = () => setShowSubmitConfirm(false)
-const closeError   = () => setShowErrorModal(false)
+  const confirmSubmit = () => {
+    setShowSubmitConfirm(false)
+    if (hasSections) handleSectionSubmit(currentSection, false)
+    else handleSubmit(false, 'manual')
+  }
+
+  const cancelSubmit = () => setShowSubmitConfirm(false)
+  const closeError = () => setShowErrorModal(false)
 
   if (!attempt || !q) return null
 
-  const qData = q 
-  const isMarkedQ        = marked[globalIdx] || false
-  const timeWarning      = hasSections ? sectionTime<120 : overallTime<300
-  const sectionAnswered  = sectionQuestions.filter((_,li) => answers[localToGlobal(li)]!==undefined).length
+  const qData = q
+  const isMarkedQ = marked[globalIdx] || false
+  const timeWarning = hasSections ? sectionTime < 120 : overallTime < 300
+  const sectionAnswered = sectionQuestions.filter((_, li) => answers[localToGlobal(li)] !== undefined).length
 
   const getStatus = (localIdx) => {
     const gi = localToGlobal(localIdx)
-    if (marked[gi])                return 'marked'
-    if (answers[gi]!==undefined)   return 'answered'
+    if (marked[gi]) return 'marked'
+    if (answers[gi] !== undefined) return 'answered'
     return 'unanswered'
   }
 
@@ -466,40 +469,40 @@ const closeError   = () => setShowErrorModal(false)
         </div>
       )}
       {/* ── SUBMIT CONFIRM MODAL ── */}
-{showSubmitConfirm && (
-  <div className={styles.modalOverlay}>
-    <div className={styles.modal}>
-      <div className={styles.modalIcon}>📋</div>
-      <div className={styles.modalTitle}>Submit Examination?</div>
-      <div className={styles.modalBody}>
-        You have answered <strong>{sectionAnswered}</strong> of <strong>{sectionQuestions.length}</strong> questions.
-        Once submitted, you cannot change your responses.
-      </div>
-      <div className={styles.modalBtns}>
-        <button className={styles.modalCancel} onClick={cancelSubmit}>← Review Answers</button>
-        <button className={styles.modalConfirm} style={{ background: '#2e7d32' }} onClick={confirmSubmit}>
-          ✅ Yes, Submit
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+      {showSubmitConfirm && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalIcon}>📋</div>
+            <div className={styles.modalTitle}>Submit Examination?</div>
+            <div className={styles.modalBody}>
+              You have answered <strong>{sectionAnswered}</strong> of <strong>{sectionQuestions.length}</strong> questions.
+              Once submitted, you cannot change your responses.
+            </div>
+            <div className={styles.modalBtns}>
+              <button className={styles.modalCancel} onClick={cancelSubmit}>← Review Answers</button>
+              <button className={styles.modalConfirm} style={{ background: '#2e7d32' }} onClick={confirmSubmit}>
+                ✅ Yes, Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-{/* ── ERROR MODAL ── */}
-{showErrorModal && (
-  <div className={styles.modalOverlay}>
-    <div className={styles.modal}>
-      <div className={styles.modalIcon}>❌</div>
-      <div className={styles.modalTitle}>Something Went Wrong</div>
-      <div className={styles.modalBody}>{errorMsg}</div>
-      <div className={styles.modalBtns}>
-        <button className={styles.modalConfirm} style={{ flex: 'none', minWidth: 120 }} onClick={closeError}>
-          OK, Got It
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+      {/* ── ERROR MODAL ── */}
+      {showErrorModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalIcon}>❌</div>
+            <div className={styles.modalTitle}>Something Went Wrong</div>
+            <div className={styles.modalBody}>{errorMsg}</div>
+            <div className={styles.modalBtns}>
+              <button className={styles.modalConfirm} style={{ flex: 'none', minWidth: 120 }} onClick={closeError}>
+                OK, Got It
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* ── FULLSCREEN REQUIRED PROMPT ── */}
       {!isFullscreen && !submitting && (
         <div className={styles.fullscreenPrompt}>
@@ -704,19 +707,18 @@ const closeError   = () => setShowErrorModal(false)
                 <span
                   className={styles.diffBadge}
                   style={{
-                    color: q.difficulty === 'Easy'   ? '#1e7e34'
-                         : q.difficulty === 'Medium' ? '#bf6900'
-                         : q.difficulty === 'Hard'   ? '#b71c1c'
-                         : '#6a1b9a',
-                    background: q.difficulty === 'Easy'   ? '#e8f5e9'
-                               : q.difficulty === 'Medium' ? '#fff3e0'
-                               : q.difficulty === 'Hard'   ? '#ffebee'
-                               : '#f3e5f5',
-                    border: `1px solid ${
-                      q.difficulty === 'Easy'   ? '#a5d6a7'
-                    : q.difficulty === 'Medium' ? '#ffcc80'
-                    : q.difficulty === 'Hard'   ? '#ef9a9a'
-                    : '#ce93d8'}`
+                    color: q.difficulty === 'Easy' ? '#1e7e34'
+                      : q.difficulty === 'Medium' ? '#bf6900'
+                        : q.difficulty === 'Hard' ? '#b71c1c'
+                          : '#6a1b9a',
+                    background: q.difficulty === 'Easy' ? '#e8f5e9'
+                      : q.difficulty === 'Medium' ? '#fff3e0'
+                        : q.difficulty === 'Hard' ? '#ffebee'
+                          : '#f3e5f5',
+                    border: `1px solid ${q.difficulty === 'Easy' ? '#a5d6a7'
+                        : q.difficulty === 'Medium' ? '#ffcc80'
+                          : q.difficulty === 'Hard' ? '#ef9a9a'
+                            : '#ce93d8'}`
                   }}
                 >
                   {q.difficultyLevel || q.difficulty}
@@ -732,15 +734,15 @@ const closeError   = () => setShowErrorModal(false)
             </div>
 
             {/* Question renderer */}
-<MockQuestionRenderer
-  key={globalIdx}                          
-  question={qData}
-  selectedAnswer={answers[globalIdx] ?? null}
-  onAnswer={selectAnswer}
-  isMarked={isMarkedQ}
-  onMark={toggleMark}
-  showResult={false}
-/>
+            <MockQuestionRenderer
+              key={globalIdx}
+              question={qData}
+              selectedAnswer={answers[globalIdx] ?? null}
+              onAnswer={selectAnswer}
+              isMarked={isMarkedQ}
+              onMark={toggleMark}
+              showResult={false}
+            />
 
             {/* Nav buttons */}
             <div className={styles.navBtns}>
@@ -835,9 +837,9 @@ const closeError   = () => setShowErrorModal(false)
                     <button
                       key={localIdx}
                       className={`${styles.qNum}
-                        ${localIdx === current    ? styles.qNumCurrent  : ''}
-                        ${status === 'answered'   ? styles.qNumAnswered : ''}
-                        ${status === 'marked'     ? styles.qNumMarked   : ''}
+                        ${localIdx === current ? styles.qNumCurrent : ''}
+                        ${status === 'answered' ? styles.qNumAnswered : ''}
+                        ${status === 'marked' ? styles.qNumMarked : ''}
                       `}
                       onClick={() => goTo(localIdx)}
                     >
