@@ -94,23 +94,23 @@ function BaseFields({ form, onChange }) {
       </div>
 
       <div className={styles.grid3}>
-        <FormRow label="Language">
+        <FormRow label="Subject" required hint="e.g. English, Data Interpretation">
+          <input className={styles.input} value={form.subject || ''}
+            onChange={e => onChange('subject', e.target.value)}
+            placeholder="English" />
+        </FormRow>
+
+        <FormRow label="Topic" required hint="e.g. Reading Comprehension, Table DI">
+          <input className={styles.input} value={form.topic || ''}
+            onChange={e => onChange('topic', e.target.value)}
+            placeholder="Reading Comprehension" />
+        </FormRow>
+
+        <FormRow label="Language" required>
           <select className={styles.select} value={form.language || 'ENGLISH'}
             onChange={e => onChange('language', e.target.value)}>
             {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
-        </FormRow>
-
-        <FormRow label="Subject" hint="e.g. Reasoning, Quantitative, DSA">
-          <input className={styles.input} value={form.subject || ''}
-            onChange={e => onChange('subject', e.target.value)}
-            placeholder="Reasoning" />
-        </FormRow>
-
-        <FormRow label="Topic" hint="e.g. Blood Relations, Arrays">
-          <input className={styles.input} value={form.topic || ''}
-            onChange={e => onChange('topic', e.target.value)}
-            placeholder="Blood Relations" />
         </FormRow>
       </div>
 
@@ -303,10 +303,10 @@ function ArrangementFields({ form, onChange }) {
       </button>
 
       <FormRow label="Correct Order" required hint="e.g. BADC — the correct sequence of item numbers">
-  <input className={styles.input} value={form.correctOrder || ''}
-    onChange={e => onChange('correctOrder', e.target.value.toUpperCase())}
-    placeholder="BADC" maxLength={10} />
-</FormRow>
+        <input className={styles.input} value={form.correctOrder || ''}
+          onChange={e => onChange('correctOrder', e.target.value.toUpperCase())}
+          placeholder="BADC" maxLength={10} />
+      </FormRow>
 
     </div>
   );
@@ -715,9 +715,9 @@ function WritingFields({ form, onChange }) {
         <input className={styles.input}
           value={
             form.questionType === 'EMAIL_WRITE' ? 'FORMAL_MAIL' :
-            form.questionType === 'ESSAY_WRITE' ? 'ESSAY' :
-            form.questionType === 'SPEECH_ROUND' ? 'SPEECH' :
-            form.questionType === 'LISTENING_COMP' ? 'LISTENING' : ''
+              form.questionType === 'ESSAY_WRITE' ? 'ESSAY' :
+                form.questionType === 'SPEECH_ROUND' ? 'SPEECH' :
+                  form.questionType === 'LISTENING_COMP' ? 'LISTENING' : ''
           }
           readOnly />
       </FormRow>
@@ -822,10 +822,11 @@ function ExplanationFields({ form, onChange }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function AddQuestionPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ questionType: 'MCQ', language: 'ENGLISH', marks: 1, negativeMarks: 0 });
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
+const [form, setForm] = useState({ questionType: 'MCQ', language: 'ENGLISH', marks: 1, negativeMarks: 0 });
+const [saving, setSaving] = useState(false);
+const [error, setError] = useState(null);
+const [success, setSuccess] = useState(null);
+const [createdGroupId, setCreatedGroupId] = useState(null); // ← add here
 
   const onChange = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -840,7 +841,29 @@ export default function AddQuestionPage() {
 
     try {
       const endpoint = getEndpointForType(form.questionType);
-      const payload = buildQuestionPayload(form);
+
+      let payload;
+      if (endpoint === 'groups') {
+        payload = {
+          groupType: form.questionType,
+          title: form.groupTitle,
+          examType: form.examType,
+          subject: form.subject,
+          topic: form.topic,
+          language: form.language || 'ENGLISH',
+          isActive: form.isActive !== false,
+          instructions: form.instructions || null,
+          instructionsHindi: form.instructionsHindi || null,
+          passageText: form.passageText || null,
+          passageTextHindi: form.passageTextHindi || null,
+          tableDataJson: form.tableDataJson || null,
+          chartDataJson: form.chartDataJson || null,
+          chartImageUrl: form.chartImageUrl || null,
+          blankCount: form.blankCount || null,
+        };
+      } else {
+        payload = buildQuestionPayload(form);
+      }
       let res;
       if (endpoint === 'mcq') res = await createMcqQuestion(payload);
       else if (endpoint === 'fill-blank') res = await createFillBlankQuestion(payload);
@@ -852,10 +875,14 @@ export default function AddQuestionPage() {
       else if (endpoint === 'groups') res = await createQuestionGroup(payload);
       else res = await createMcqQuestion(payload);
 
-      const id = res.data?.data?.id || res.data?.data?.group?.id;
-      const successLabel = endpoint === 'groups' ? 'Question group' : 'Question';
-      setSuccess(`✅ ${successLabel} #${id} created successfully!`);
-      setTimeout(() => router.push('/admin/questions'), 1500);
+const id = res.data?.data?.id || res.data?.data?.group?.id;
+const successLabel = endpoint === 'groups' ? 'Question group' : 'Question';
+setSuccess(`✅ ${successLabel} #${id} created successfully!`);
+if (endpoint === 'groups') {
+  setCreatedGroupId(id);  // store group id, no redirect
+} else {
+  setTimeout(() => router.push('/admin/questions'), 1500);
+}
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create question. Check your backend.');
     } finally {
@@ -919,12 +946,12 @@ export default function AddQuestionPage() {
 
         {/* Type-specific fields */}
         {isMcqLike(qType) && <div className={styles.formSection}><McqFields form={form} onChange={onChange} /></div>}
-        {isMcqLike(qType) && <div className={styles.formSection}><McqFields form={form} onChange={onChange} /></div>}
-{qType === 'TRUE_FALSE' && (
-  <div className={styles.formSection}>
-    <TrueFalseFields form={form} onChange={onChange} />
-  </div>
-)}
+        {/* {isMcqLike(qType) && <div className={styles.formSection}><McqFields form={form} onChange={onChange} /></div>} */}
+        {qType === 'TRUE_FALSE' && (
+          <div className={styles.formSection}>
+            <TrueFalseFields form={form} onChange={onChange} />
+          </div>
+        )}
 
         {isFillBlank(qType) && <div className={styles.formSection}><FillBlankFields form={form} onChange={onChange} /></div>}
         {isArrangement(qType) && <div className={styles.formSection}><ArrangementFields form={form} onChange={onChange} /></div>}
@@ -936,31 +963,94 @@ export default function AddQuestionPage() {
           <div className={styles.formSection}>
             <div className={styles.sectionBox}>
               <div className={styles.sectionTitle}>Group / Passage</div>
-              <FormRow label="Group Title" hint="e.g. 'Passage on Climate Change' or 'Bar Chart: Sales 2023'">
+
+              <FormRow label="Group Title" required hint="e.g. 'Passage on Climate Change' or 'Bar Chart: Sales 2023'">
                 <input className={styles.input} value={form.groupTitle || ''}
                   onChange={e => onChange('groupTitle', e.target.value)} />
               </FormRow>
 
-              {/* Chart DI types — show image upload */}
+              <FormRow label="Instructions" hint="Shown above the group e.g. 'Read the passage and answer Q1–5'">
+                <textarea className={styles.textarea} rows={2}
+                  value={form.instructions || ''}
+                  onChange={e => onChange('instructions', e.target.value)}
+                  placeholder="Read the following passage and answer the questions below." />
+              </FormRow>
+
+              <FormRow label="Instructions (Hindi)" hint="Optional bilingual instructions">
+                <textarea className={styles.textarea} rows={2}
+                  value={form.instructionsHindi || ''}
+                  onChange={e => onChange('instructionsHindi', e.target.value)}
+                  placeholder="निम्नलिखित गद्यांश पढ़ें और प्रश्नों के उत्तर दें।" />
+              </FormRow>
+
+              {/* Chart image URL — for chart DI types */}
               {['BAR_CHART_DI', 'PIE_CHART_DI', 'LINE_GRAPH_DI'].includes(qType) && (
-                <FormRow label="Chart Image URL" hint="Upload the chart image">
-                  <input className={styles.input} value={form.chartImageUrl || ''}
-                    onChange={e => onChange('chartImageUrl', e.target.value)}
-                    placeholder="https://res.cloudinary.com/..." />
+                <>
+                  <FormRow label="Chart Image URL" hint="Optional — upload a static chart image instead of Chart.js JSON">
+                    <input className={styles.input} value={form.chartImageUrl || ''}
+                      onChange={e => onChange('chartImageUrl', e.target.value)}
+                      placeholder="https://res.cloudinary.com/..." />
+                  </FormRow>
+
+                  <FormRow label="Chart Data JSON" required hint="Chart.js compatible JSON — labels, datasets, title">
+                    <textarea className={`${styles.textarea} ${styles.codeArea}`} rows={8}
+                      value={form.chartDataJson || ''}
+                      onChange={e => onChange('chartDataJson', e.target.value)}
+                      placeholder={qType === 'PIE_CHART_DI'
+                        ? `{\n  "labels": ["Coal","Oil","Gas"],\n  "data": [35, 28, 20],\n  "title": "Energy Production 2023"\n}`
+                        : `{\n  "labels": ["2020","2021","2022"],\n  "datasets": [{"label": "Sales","data": [400,500,600]}],\n  "xAxisLabel": "Year",\n  "yAxisLabel": "Amount (Crores)",\n  "title": "Sales 2020–2022"\n}`
+                      } />
+                  </FormRow>
+                </>
+              )}
+
+              {/* Table JSON — TABLE_DI only */}
+              {qType === 'TABLE_DI' && (
+                <FormRow label="Table Data JSON" required hint='{"headers":["Year","Sales"],"rows":[["2020","400"]],"unit":"in Crores","caption":"..."}'>
+                  <textarea className={`${styles.textarea} ${styles.codeArea}`} rows={8}
+                    value={form.tableDataJson || ''}
+                    onChange={e => onChange('tableDataJson', e.target.value)}
+                    placeholder={'{\n  "headers": ["Year","Production","Export"],\n  "rows": [["2020","1200","400"],["2021","1350","450"]],\n  "unit": "in thousand tonnes",\n  "caption": "Wheat production data"\n}'} />
                 </FormRow>
               )}
 
-              <FormRow label="Passage / Chart Data" required>
-                <textarea className={styles.textarea}
-                  value={form.passageText || ''}
-                  onChange={e => onChange('passageText', e.target.value)}
-                  rows={6} placeholder="Paste the RC passage, DI table data, or cloze test paragraph…" />
-              </FormRow>
+              {/* Passage text — RC, Cloze, Caselet */}
+              {['READING_COMPREHENSION', 'CLOZE_TEST', 'CASELET_DI'].includes(qType) && (
+                <>
+                  <FormRow label="Passage Text" required hint={qType === 'CLOZE_TEST' ? 'Use ___ for each blank' : 'Full passage text'}>
+                    <textarea className={styles.textarea} rows={8}
+                      value={form.passageText || ''}
+                      onChange={e => onChange('passageText', e.target.value)}
+                      placeholder={
+                        qType === 'CLOZE_TEST'
+                          ? 'She went to the ___ and bought some ___.'
+                          : 'Paste the RC passage or caselet paragraph here…'
+                      } />
+                  </FormRow>
+
+                  <FormRow label="Passage Text (Hindi)" hint="Optional bilingual passage">
+                    <textarea className={styles.textarea} rows={6}
+                      value={form.passageTextHindi || ''}
+                      onChange={e => onChange('passageTextHindi', e.target.value)}
+                      placeholder="हिंदी अनुवाद यहाँ दर्ज करें…" />
+                  </FormRow>
+                </>
+              )}
+
+              {/* Blank count — CLOZE_TEST only */}
+              {qType === 'CLOZE_TEST' && (
+                <FormRow label="Blank Count" required hint="How many ___ blanks are in the passage">
+                  <input type="number" className={styles.input}
+                    value={form.blankCount || 1}
+                    onChange={e => onChange('blankCount', Number(e.target.value))}
+                    min={1} max={20} />
+                </FormRow>
+              )}
+
               <div className={styles.infoBox}>
                 💡 After saving the group, use <strong>Add Questions to Group</strong> via{' '}
                 <code>POST /api/admin/questions/groups/{'{groupId}'}/questions</code>
               </div>
-              {/* </div> */}
             </div>
           </div>
         )}
@@ -974,8 +1064,24 @@ export default function AddQuestionPage() {
 
         {/* Submit */}
         {error && <div className={styles.errorBox}>⚠️ {error}</div>}
-        {success && <div className={styles.successBox}>{success}</div>}
-
+{success && createdGroupId && (
+  <div className={styles.infoBox} style={{ marginTop: '0.5rem' }}>
+    <span>Group created! </span>
+    <button
+      className={styles.submitBtn}
+      onClick={() => router.push(`/admin/questions/groups/${createdGroupId}/add-question`)}
+    >
+      ➕ Add Questions to this Group
+    </button>
+    <button
+      className={styles.cancelBtn}
+      style={{ marginLeft: '0.5rem' }}
+      onClick={() => router.push('/admin/questions')}
+    >
+      Back to Questions
+    </button>
+  </div>
+)}
         <div className={styles.submitRow}>
           <button className={styles.cancelBtn} onClick={() => router.push('/admin/questions')}>Cancel</button>
           <button className={styles.submitBtn} onClick={handleSubmit} disabled={saving}>

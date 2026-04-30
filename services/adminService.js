@@ -162,6 +162,9 @@ export const updateExamPattern = (id, data) =>
 export const deactivateExamPattern = (id) =>
   api.delete(`/admin/exam-patterns/${id}`);
 
+export const addQuestionToGroup = (groupId, payload) =>
+  api.post(`/admin/questions/groups/${groupId}/questions`, payload);
+
 // ═══════════════════════════════════════════════
 // FILE UPLOADS
 // ═══════════════════════════════════════════════
