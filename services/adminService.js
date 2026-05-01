@@ -165,6 +165,9 @@ export const deactivateExamPattern = (id) =>
 export const addQuestionToGroup = (groupId, payload) =>
   api.post(`/admin/questions/groups/${groupId}/questions`, payload);
 
+export const getQuestionGroup = (groupId) =>
+  api.get(`/admin/questions/groups/${groupId}`);
+
 // ═══════════════════════════════════════════════
 // FILE UPLOADS
 // ═══════════════════════════════════════════════

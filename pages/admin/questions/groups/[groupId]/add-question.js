@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import AdminLayout from '../../../../../components/admin/AdminLayout';
-import { addQuestionToGroup } from '../../../../../services/adminService';
+import { addQuestionToGroup, getQuestionGroup } from '../../../../../services/adminService';
+import { useEffect } from 'react';
 import {
   EXAM_CATEGORIES, EXAM_TYPES, DIFFICULTY_LEVELS, LANGUAGES,
 } from '../../../../../utils/adminConstants';
 import styles from '../../../../../styles/admin/QuestionForm.module.css';
+
 
 function FormRow({ label, required, children, hint }) {
   return (
@@ -39,6 +41,25 @@ export default function AddQuestionToGroupPage() {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [addedCount, setAddedCount] = useState(0);
+
+  useEffect(() => {
+    if (!groupId) return;
+    getQuestionGroup(groupId)
+      .then(res => {
+        const g = res.data?.data;
+        if (!g) return;
+        setForm(prev => ({
+          ...prev,
+          examType: g.examType || '',
+          subject: g.subject || '',
+          topic: g.topic || '',
+          language: g.language || 'ENGLISH',
+          // derive examCategory from group's examType
+          examCategory: EXAM_TYPES.find(e => e.value === g.examType)?.category || '',
+        }));
+      })
+      .catch(() => { }); // silently fail if group not found
+  }, [groupId]);
 
   const onChange = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -81,7 +102,11 @@ export default function AddQuestionToGroupPage() {
         language: form.language || 'ENGLISH',
         marks: form.marks || 1,
         negativeMarks: form.negativeMarks || 0,
-        options: form.options,
+        options: form.options.map((o, index) => ({
+          optionText: o.optionText,
+          isCorrect: o.isCorrect,
+          optionOrder: index + 1,
+        })),
         questionExplanation: form.questionExplanation || null,
         isAiGenerated: false,
       };
@@ -145,20 +170,14 @@ export default function AddQuestionToGroupPage() {
           </FormRow>
 
           <div className={styles.grid3}>
-            <FormRow label="Exam Category" required>
-              <select className={styles.select} value={form.examCategory || ''}
-                onChange={e => { onChange('examCategory', e.target.value); onChange('examType', ''); }}>
-                <option value="">Select category</option>
-                {EXAM_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
-              </select>
+            <FormRow label="Exam Category">
+              <input className={styles.input} value={form.examCategory || ''} readOnly
+                style={{ opacity: 0.6, cursor: 'not-allowed' }} />
             </FormRow>
 
-            <FormRow label="Exam Type" required>
-              <select className={styles.select} value={form.examType || ''}
-                onChange={e => onChange('examType', e.target.value)}>
-                <option value="">Select exam</option>
-                {examTypesForCategory.map(e => <option key={e.value} value={e.value}>{e.label}</option>)}
-              </select>
+            <FormRow label="Exam Type">
+              <input className={styles.input} value={form.examType || ''} readOnly
+                style={{ opacity: 0.6, cursor: 'not-allowed' }} />
             </FormRow>
 
             <FormRow label="Difficulty" required>
@@ -171,21 +190,17 @@ export default function AddQuestionToGroupPage() {
           </div>
 
           <div className={styles.grid3}>
-            <FormRow label="Subject" required>
-              <input className={styles.input} value={form.subject || ''}
-                onChange={e => onChange('subject', e.target.value)}
-                placeholder="e.g. English" />
+            <FormRow label="Subject">
+              <input className={styles.input} value={form.subject || ''} readOnly
+                style={{ opacity: 0.6, cursor: 'not-allowed' }} />
             </FormRow>
             <FormRow label="Topic">
-              <input className={styles.input} value={form.topic || ''}
-                onChange={e => onChange('topic', e.target.value)}
-                placeholder="e.g. Reading Comprehension" />
+              <input className={styles.input} value={form.topic || ''} readOnly
+                style={{ opacity: 0.6, cursor: 'not-allowed' }} />
             </FormRow>
-            <FormRow label="Language" required>
-              <select className={styles.select} value={form.language || 'ENGLISH'}
-                onChange={e => onChange('language', e.target.value)}>
-                {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
-              </select>
+            <FormRow label="Language">
+              <input className={styles.input} value={form.language || ''} readOnly
+                style={{ opacity: 0.6, cursor: 'not-allowed' }} />
             </FormRow>
           </div>
 
