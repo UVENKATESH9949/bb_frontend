@@ -155,19 +155,29 @@ const buildImagePayload = (form) => {
   return payload
 }
 
+// REPLACE the entire buildGroupPayload function with this:
+
 const buildGroupPayload = (form) => {
   const isChartType = ['BAR_CHART_DI', 'PIE_CHART_DI', 'LINE_GRAPH_DI'].includes(form.questionType)
-  const isDiType = ['TABLE_DI', 'BAR_CHART_DI', 'PIE_CHART_DI', 'LINE_GRAPH_DI'].includes(form.questionType)
+  const isTableType = form.questionType === 'TABLE_DI'
   const isPassageType = ['READING_COMPREHENSION', 'CLOZE_TEST', 'CASELET_DI'].includes(form.questionType)
 
   return {
     groupType: form.questionType,
     examCategory: form.examCategory,
     examType: form.examType,
-    title: asNullable(form.groupTitle),
+    title: asNullable(form.groupTitle) || 'Untitled Group',
+    subject: trim(form.subject || ''),
+    topic: asNullable(form.topic),
+    language: form.language || 'ENGLISH',
     passageText: isPassageType ? asNullable(form.passageText) : null,
-    diDataJson: isDiType ? asNullable(form.diDataJson || form.passageText) : null,
-    diImageUrl: isChartType ? asNullable(form.chartImageUrl) : null,
+    passageTextHindi: isPassageType ? asNullable(form.passageTextHindi) : null,
+    tableDataJson: isTableType ? asNullable(form.tableDataJson) : null,
+    chartDataJson: isChartType ? asNullable(form.chartDataJson) : null,
+    chartImageUrl: isChartType ? asNullable(form.chartImageUrl) : null,
+    blankCount: form.questionType === 'CLOZE_TEST' ? (form.blankCount || null) : null,
+    instructions: asNullable(form.instructions),
+    instructionsHindi: asNullable(form.instructionsHindi),
   }
 }
 
@@ -281,9 +291,16 @@ export const validateQuestionForm = (form) => {
     if (['READING_COMPREHENSION', 'CLOZE_TEST', 'CASELET_DI'].includes(type) && !trim(form.passageText)) {
       return 'Passage / group content is required'
     }
-    if (['TABLE_DI', 'BAR_CHART_DI', 'PIE_CHART_DI', 'LINE_GRAPH_DI'].includes(type) && !trim(form.diDataJson || form.passageText) && !trim(form.chartImageUrl)) {
-      return 'DI data or chart image is required'
-    }
+    // REPLACE the DI validation check with this:
+
+if (['TABLE_DI'].includes(type) && !trim(form.tableDataJson)) {
+  return 'Table data JSON is required for Table DI'
+}
+if (['BAR_CHART_DI', 'PIE_CHART_DI', 'LINE_GRAPH_DI'].includes(type)
+    && !trim(form.chartDataJson)
+    && !trim(form.chartImageUrl)) {
+  return 'Chart data JSON or chart image is required'
+}
     return null
   }
 

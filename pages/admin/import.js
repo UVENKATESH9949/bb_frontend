@@ -11,6 +11,10 @@ import {
 } from '../../services/adminService';
 import styles from '../../styles/admin/Import.module.css';
 
+function getDisplayType(q) {
+  return q.questionType || q.arrangementType || "UNKNOWN";
+}
+
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -28,7 +32,7 @@ function QuestionPreviewModal({ question, onClose }) {
         {/* Header */}
         <div className={styles.modalHeader}>
           <div className={styles.modalHeaderLeft}>
-            <span className={styles.reviewTypeBadge}>{question.questionType}</span>
+            <span className={styles.reviewTypeBadge}>{getDisplayType(question)}</span>
             <span className={styles.reviewDifficulty}>{question.difficultyLevel}</span>
             <span className={styles.modalExam}>{question.examCategory} · {question.examType}</span>
           </div>
@@ -181,8 +185,22 @@ export default function BulkImportPage() {
       let res;
       if (fileType === 'json') {
         // Re-build file from remaining validRows after deletions
-const cleanRows = validRows.map(({ _rowIndex, ...rest }) => rest);
-const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' });        const trimmedFile = new File([blob], file.name, { type: 'application/json' });
+const cleanRows = validRows.map(({ _rowIndex, ...row }) => {
+  const newRow = { ...row };
+
+  // 🔥 Fix for arrangement questions
+  if (
+    newRow.questionType === "SENTENCE_ARRANGEMENT" ||
+    newRow.questionType === "PARA_JUMBLE"
+  ) {
+    newRow.arrangementType = newRow.questionType;
+    delete newRow.questionType; // 🚨 REQUIRED
+  }
+
+  return newRow;
+});
+const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' });  
+      const trimmedFile = new File([blob], file.name, { type: 'application/json' });
         res = await confirmJsonImport(trimmedFile);
       } else {
         res = await confirmCsvImport(file);
@@ -397,9 +415,10 @@ const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' })
           </div>
           <div className={styles.reviewGrid}>
             {validRows.map((row, i) => (
+              
               <div key={row._rowIndex} className={styles.reviewCard}>
                 <div className={styles.reviewCardTop}>
-                  <span className={styles.reviewTypeBadge}>{row.questionType}</span>
+                  <span className={styles.reviewTypeBadge}>{getDisplayType(question)}</span>
                   <span className={styles.reviewDifficulty}>{row.difficultyLevel}</span>
                   <button
                     className={styles.reviewPreviewBtn}
