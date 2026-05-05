@@ -647,8 +647,8 @@ function WritingFields({ form, onChange }) {
       <div className={styles.sectionTitle}>Writing / Speech Details</div>
       <FormRow label="Prompt / Instructions" hint="What should the student write or say?">
         <textarea className={styles.textarea}
-          value={form.writingPrompt || ''}
-          onChange={e => onChange('writingPrompt', e.target.value)}
+          value={form.prompt || ''}
+onChange={e => onChange('prompt', e.target.value)}
           rows={3} placeholder="Write a formal email to your manager requesting leave…" />
       </FormRow>
       <div className={styles.grid3}>
@@ -662,8 +662,8 @@ function WritingFields({ form, onChange }) {
         </FormRow>
         {form.questionType === 'SPEECH_ROUND' && (
           <FormRow label="Speaking Time (sec)">
-            <input type="number" className={styles.input} value={form.speakingTimeSeconds || 120}
-              onChange={e => onChange('speakingTimeSeconds', Number(e.target.value))} min={30} />
+            <input type="number" className={styles.input} value={form.speechDurationSeconds || 120}
+onChange={e => onChange('speechDurationSeconds', Number(e.target.value))} />
           </FormRow>
         )}
       </div>
@@ -684,6 +684,35 @@ function WritingFields({ form, onChange }) {
           onChange={e => onChange('evaluationRubric', e.target.value)}
           rows={2} placeholder="Grade on: tone, grammar, format, word count…" />
       </FormRow>
+      // Add after evaluationRubric FormRow
+<FormRow label="Max Score">
+  <input type="number" className={styles.input} value={form.maxScore || 0}
+    onChange={e => onChange('maxScore', Number(e.target.value))} min={0} />
+</FormRow>
+
+<FormRow label="Grading Type">
+  <select className={styles.select} value={form.gradingType || 'MANUAL'}
+    onChange={e => onChange('gradingType', e.target.value)}>
+    <option value="MANUAL">Manual</option>
+    <option value="AI_GRADED">AI Graded</option>
+    <option value="AUTO">Auto</option>
+  </select>
+</FormRow>
+
+{form.questionType === 'SPEECH_ROUND' && (
+  <FormRow label="Max File Size (MB)">
+    <input type="number" className={styles.input} value={form.maxFileSizeMb || 10}
+      onChange={e => onChange('maxFileSizeMb', Number(e.target.value))} min={1} />
+  </FormRow>
+)}
+
+{form.questionType === 'LISTENING_COMP' && (
+  <FormRow label="Transcript URL" hint="Cloudinary URL of transcript file">
+    <input className={styles.input} value={form.transcriptUrl || ''}
+      onChange={e => onChange('transcriptUrl', e.target.value)}
+      placeholder="https://res.cloudinary.com/..." />
+  </FormRow>
+)}
 
       {form.questionType === 'SPEECH_ROUND' && (
         <FormRow label="Speech Topic Title" hint="Short label shown to student before speaking">

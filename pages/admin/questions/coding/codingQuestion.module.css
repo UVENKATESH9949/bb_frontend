@@ -1,0 +1,785 @@
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
+
+.page {
+  min-height: 100vh;
+  background: #0d0f14;
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  padding-bottom: 6rem;
+}
+
+/* ─── Header ───────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem 2rem;
+  background: #111318;
+  border-bottom: 1px solid #1e2330;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.backBtn {
+  background: transparent;
+  border: 1px solid #2a3040;
+  color: #8899aa;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.backBtn:hover { border-color: #4a90d9; color: #4a90d9; }
+
+.headerInfo { flex: 1; }
+
+.pageTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  letter-spacing: -0.02em;
+}
+
+.pageSubtitle {
+  font-size: 0.75rem;
+  color: #556677;
+  margin-top: 0.15rem;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.saveBtn {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.saveBtn:hover:not(:disabled) { background: #1d4ed8; }
+.saveBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.saveBtnLoading { background: #1a3a7a; }
+
+/* ─── Error Banner ─────────────────────────────────────────────────────────── */
+
+.errorBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #2d1b1b;
+  border-left: 3px solid #ef4444;
+  color: #fca5a5;
+  padding: 0.75rem 2rem;
+  font-size: 0.85rem;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.errorBanner button {
+  background: none; border: none; color: #fca5a5;
+  cursor: pointer; font-size: 1.1rem; padding: 0 0.25rem;
+}
+
+/* ─── Tab Bar ──────────────────────────────────────────────────────────────── */
+
+.tabBar {
+  display: flex;
+  background: #111318;
+  border-bottom: 1px solid #1e2330;
+  overflow-x: auto;
+  padding: 0 2rem;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.25rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #556677;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+.tab:hover { color: #8899aa; }
+
+.tabActive {
+  color: #4a90d9;
+  border-bottom-color: #4a90d9;
+}
+
+.tabNum {
+  font-size: 0.65rem;
+  color: inherit;
+  opacity: 0.6;
+  font-weight: 700;
+}
+
+/* ─── Tab Content ──────────────────────────────────────────────────────────── */
+
+.tabContent {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ─── Section Label ────────────────────────────────────────────────────────── */
+
+.sectionLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4a90d9;
+  margin-bottom: 0.25rem;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #1e2330;
+  margin: 0.5rem 0;
+}
+
+/* ─── Field ────────────────────────────────────────────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fieldWide { grid-column: 1 / -1; }
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #8899aa;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.req { color: #ef4444; font-size: 0.9em; }
+
+.hint {
+  font-size: 0.7rem;
+  color: #445566;
+  font-weight: 400;
+}
+
+/* ─── Inputs ───────────────────────────────────────────────────────────────── */
+
+.input, .select, .textarea {
+  background: #151820;
+  border: 1px solid #1e2330;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.82rem;
+  padding: 0.55rem 0.75rem;
+  transition: border-color 0.15s;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.input:focus, .select:focus, .textarea:focus {
+  border-color: #2a4a7a;
+}
+.input::placeholder, .textarea::placeholder { color: #334455; }
+
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23556677' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2rem;
+  cursor: pointer;
+}
+.select option { background: #151820; }
+
+.textarea {
+  resize: vertical;
+  min-height: 4rem;
+  line-height: 1.5;
+}
+
+.codeArea {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.8rem;
+  background: #0d0f14;
+  border-color: #1a2030;
+  line-height: 1.6;
+}
+
+/* ─── Grids ────────────────────────────────────────────────────────────────── */
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 700px) {
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+}
+
+/* ─── Check Grid ───────────────────────────────────────────────────────────── */
+
+.checkGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #8899aa;
+  cursor: pointer;
+  font-family: 'Inter', system-ui, sans-serif;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #1e2330;
+  border-radius: 5px;
+  transition: all 0.15s;
+}
+.checkLabel:hover { border-color: #2a4a7a; color: #e2e8f0; }
+.checkLabel input { accent-color: #4a90d9; }
+
+/* ─── Tag Input ────────────────────────────────────────────────────────────── */
+
+.tagInput {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  background: #151820;
+  border: 1px solid #1e2330;
+  border-radius: 6px;
+  padding: 0.5rem;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #1a2a40;
+  border: 1px solid #2a4a7a;
+  color: #4a90d9;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+}
+.tag button {
+  background: none; border: none; color: #4a90d9;
+  cursor: pointer; font-size: 1rem; padding: 0; line-height: 1;
+}
+.tag button:hover { color: #ef4444; }
+
+.tagInputField {
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.82rem;
+  outline: none;
+  flex: 1;
+  min-width: 120px;
+  padding: 0.2rem;
+}
+.tagInputField::placeholder { color: #334455; }
+
+.tagSuggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tagSugg {
+  background: transparent;
+  border: 1px dashed #2a3040;
+  color: #556677;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.tagSugg:hover { border-color: #4a90d9; color: #4a90d9; }
+
+/* ─── Code Editor ──────────────────────────────────────────────────────────── */
+
+.codeEditorWrap {
+  position: relative;
+  border: 1px solid #1a2030;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.codeLang {
+  background: #0d0f14;
+  border-bottom: 1px solid #1a2030;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #4a90d9;
+  text-transform: uppercase;
+}
+
+.codeEditor {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #0a0c10;
+  border: none;
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  padding: 0.75rem;
+  resize: vertical;
+  outline: none;
+  min-height: 10rem;
+}
+.codeEditor::placeholder { color: #2a3a4a; }
+
+/* ─── Lang Block ───────────────────────────────────────────────────────────── */
+
+.langBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid #1e2330;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.langBlockLabel {
+  background: #111318;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #556677;
+  text-transform: uppercase;
+  border-bottom: 1px solid #1e2330;
+}
+
+.langTabs {
+  display: flex;
+  background: #111318;
+  border-bottom: 1px solid #1e2330;
+  gap: 0;
+}
+
+.langTab {
+  background: transparent;
+  border: none;
+  border-right: 1px solid #1e2330;
+  color: #556677;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.langTab:hover { color: #8899aa; background: #151820; }
+.langTabActive { color: #4a90d9; background: #0d1520; }
+
+/* ─── Approach Card ────────────────────────────────────────────────────────── */
+
+.approachHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.approachHint {
+  font-size: 0.75rem;
+  color: #445566;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.approachCard {
+  background: #111318;
+  border: 1px solid #1e2330;
+  border-radius: 10px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.approachCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.approachNum {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #4a90d9;
+  text-transform: uppercase;
+}
+
+.approachTypeSelect {
+  background: #0d1520;
+  border: 1px solid #2a4a7a;
+  border-radius: 5px;
+  color: #4a90d9;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  outline: none;
+}
+.approachTypeSelect option { background: #151820; }
+
+.removeBtn {
+  background: transparent;
+  border: 1px solid #2a1a1a;
+  color: #664444;
+  border-radius: 5px;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.72rem;
+  margin-left: auto;
+  transition: all 0.15s;
+}
+.removeBtn:hover { border-color: #ef4444; color: #ef4444; }
+
+.addApproachBtn {
+  background: transparent;
+  border: 1px dashed #2a3a50;
+  color: #4a6a8a;
+  border-radius: 8px;
+  padding: 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  width: 100%;
+  transition: all 0.15s;
+  text-align: center;
+}
+.addApproachBtn:hover { border-color: #4a90d9; color: #4a90d9; }
+
+/* ─── Steps ────────────────────────────────────────────────────────────────── */
+
+.stepsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stepRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stepNum {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: #1a2a40;
+  border: 1px solid #2a4a7a;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #4a90d9;
+  flex-shrink: 0;
+}
+
+.removeStepBtn {
+  background: none; border: none; color: #445566;
+  cursor: pointer; font-size: 1.1rem; padding: 0 0.25rem;
+  transition: color 0.15s;
+}
+.removeStepBtn:hover { color: #ef4444; }
+
+.addStepBtn {
+  background: transparent;
+  border: 1px dashed #1e2a3a;
+  color: #445566;
+  border-radius: 5px;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.75rem;
+  transition: all 0.15s;
+  align-self: flex-start;
+}
+.addStepBtn:hover { border-color: #4a90d9; color: #4a90d9; }
+
+/* ─── Test Cases ───────────────────────────────────────────────────────────── */
+
+.tcHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tcStats {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.tcStat {
+  font-size: 0.7rem;
+  color: #445566;
+  background: #151820;
+  border: 1px solid #1e2330;
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.tcActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tcTemplateBtn, .tcUploadBtn {
+  background: transparent;
+  border: 1px solid #2a3040;
+  color: #8899aa;
+  border-radius: 6px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.75rem;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.tcTemplateBtn:hover, .tcUploadBtn:hover { border-color: #4a90d9; color: #4a90d9; }
+
+.tcNote {
+  background: #111820;
+  border: 1px solid #1a2a3a;
+  border-left: 3px solid #4a90d9;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 0.78rem;
+  color: #6688aa;
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.tcCard {
+  background: #111318;
+  border: 1px solid #1e2330;
+  border-radius: 8px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.tcEdge { border-color: #2a3a20; }
+.tcHidden { border-color: #2a2040; }
+
+.tcCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tcCardNum {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #556677;
+}
+
+.tcBadges {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  padding: 0.15rem 0.4rem;
+}
+.badgeSample { background: #1a3a1a; color: #4a9a4a; border: 1px solid #2a5a2a; }
+.badgeHidden { background: #1a1a3a; color: #4a4a9a; border: 1px solid #2a2a5a; }
+.badgeEdge   { background: #3a2a10; color: #9a7a30; border: 1px solid #5a4a20; }
+
+.tcToggles {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.toggleLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: #556677;
+  cursor: pointer;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.toggleLabel input[type="checkbox"] { accent-color: #4a90d9; }
+
+.weightInput {
+  width: 3rem;
+  background: #151820;
+  border: 1px solid #1e2330;
+  border-radius: 4px;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.35rem;
+  text-align: center;
+  outline: none;
+}
+
+/* ─── Learning Aids ────────────────────────────────────────────────────────── */
+
+.hintsNote {
+  font-size: 0.75rem;
+  color: #445566;
+  font-family: 'Inter', system-ui, sans-serif;
+  margin-top: -0.75rem;
+}
+
+.mistakeCard {
+  background: #111318;
+  border: 1px solid #1e2330;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mistakeHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mistakeNum {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #aa6633;
+  text-transform: uppercase;
+}
+
+.mistakeTypeSelect {
+  background: #1a1208;
+  border: 1px solid #5a4a20;
+  border-radius: 5px;
+  color: #aa8833;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  outline: none;
+}
+.mistakeTypeSelect option { background: #151820; }
+
+/* ─── Bottom Bar ───────────────────────────────────────────────────────────── */
+
+.bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #111318;
+  border-top: 1px solid #1e2330;
+  padding: 0.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 50;
+}
+
+.bottomProgress {
+  font-size: 0.75rem;
+  color: #445566;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.bottomActions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.prevBtn {
+  background: transparent;
+  border: 1px solid #2a3040;
+  color: #8899aa;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  transition: all 0.15s;
+}
+.prevBtn:hover { border-color: #4a90d9; color: #4a90d9; }
+
+.nextBtn {
+  background: #1a2a40;
+  border: 1px solid #2a4a7a;
+  color: #4a90d9;
+  border-radius: 6px;
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.nextBtn:hover { background: #1e3a5a; }

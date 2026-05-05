@@ -196,19 +196,24 @@ const buildWritingPayload = (form) => {
   }
 
   const hasEvaluationCriteria = Object.values(evaluationCriteria).some(Boolean)
-  const commonPayload = buildCommonPayload(form, { includeLanguage: false })
+  const commonPayload = buildCommonPayload(form)
   const { questionType, ...basePayload } = commonPayload
 
   return {
     ...basePayload,
-    prompt: trim(form.writingPrompt || form.questionText || ''),
+    prompt: trim(form.prompt || form.questionText || ''),
     writingType: writingTypeMap[form.questionType],
     minWords: asNumber(form.minWords, 0),
     maxWords: asNumber(form.maxWords, 300),
     evaluationCriteriaJson: hasEvaluationCriteria ? JSON.stringify(evaluationCriteria) : null,
     sampleAnswer: asNullable(form.sampleAnswer),
     audioUrl: asNullable(form.audioUrl),
-    speechDurationSeconds: form.questionType === 'SPEECH_ROUND' ? asNumber(form.speakingTimeSeconds, 120) : null,
+    speechDurationSeconds: form.questionType === 'SPEECH_ROUND' ? asNumber(form.speechDurationSeconds, 120) : null,
+    transcriptUrl: form.questionType === 'LISTENING_COMP' ? asNullable(form.transcriptUrl) : null,
+    maxFileSizeMb: form.questionType === 'SPEECH_ROUND' ? asNumber(form.maxFileSizeMb, null) : null,
+    gradingType: form.gradingType || 'MANUAL',
+    maxScore: asNumber(form.maxScore, null),
+    rubricJson: asNullable(form.evaluationRubric),
   }
 }
 
@@ -317,7 +322,7 @@ if (['BAR_CHART_DI', 'PIE_CHART_DI', 'LINE_GRAPH_DI'].includes(type)
   }
 
   if (isWritingType(type)) {
-    if (!trim(form.writingPrompt || form.questionText)) return 'Prompt is required'
+    if (!trim(form.prompt || form.questionText)) return 'Prompt is required'
     if (type === 'LISTENING_COMP' && !trim(form.audioUrl)) return 'Audio URL is required for listening comprehension'
     return null
   }
