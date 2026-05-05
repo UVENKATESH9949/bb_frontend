@@ -206,7 +206,8 @@ export default function MockTestPlayPage() {
   }
 
   const globalIdx = localToGlobal(current)
-  const q = questions[globalIdx]
+  const qItem = questions[globalIdx]
+  const q = qItem?.question ?? qItem   // supports both new backend shape and demo data
   const currentSectionDef = activeTest?.sections?.[currentSection]
   const sectionAttempt = attempt?.sectionAttempts?.[currentSection]
 
@@ -216,8 +217,9 @@ export default function MockTestPlayPage() {
   const saveAnswer = (gIdx) => {
     if (isDemoMode) return
     const ans = answers[gIdx] ?? null
-    const question = questions[gIdx]
-    api.post(`/mock/${id}/answer?userId=${user?.id}`, {
+    const questionItem = questions[gIdx]
+const question = questionItem?.question ?? questionItem
+api.post(`/mock/${id}/answer?userId=${user?.id}`, {
       sessionId: parseInt(id),
       questionId: question?.id,
       userAnswer: ans !== null ? String(ans) : null,
@@ -704,25 +706,21 @@ export default function MockTestPlayPage() {
                 Q {hasSections ? `${currentSection + 1}.${current + 1}` : current + 1}
               </span>
               <div className={styles.qMeta}>
-                <span
-                  className={styles.diffBadge}
-                  style={{
-                    color: q.difficulty === 'Easy' ? '#1e7e34'
-                      : q.difficulty === 'Medium' ? '#bf6900'
-                        : q.difficulty === 'Hard' ? '#b71c1c'
-                          : '#6a1b9a',
-                    background: q.difficulty === 'Easy' ? '#e8f5e9'
-                      : q.difficulty === 'Medium' ? '#fff3e0'
-                        : q.difficulty === 'Hard' ? '#ffebee'
-                          : '#f3e5f5',
-                    border: `1px solid ${q.difficulty === 'Easy' ? '#a5d6a7'
-                        : q.difficulty === 'Medium' ? '#ffcc80'
-                          : q.difficulty === 'Hard' ? '#ef9a9a'
-                            : '#ce93d8'}`
-                  }}
-                >
-                  {q.difficultyLevel || q.difficulty}
-                </span>
+                {(() => {
+  const diff = q.difficultyLevel || q.difficulty
+  const levelNum = parseInt(diff?.replace('LEVEL_', '')) || 0
+  const diffColor = levelNum <= 3 ? '#1e7e34' : levelNum <= 6 ? '#bf6900' : levelNum <= 8 ? '#b71c1c' : '#6a1b9a'
+  const diffBg = levelNum <= 3 ? '#e8f5e9' : levelNum <= 6 ? '#fff3e0' : levelNum <= 8 ? '#ffebee' : '#f3e5f5'
+  const diffBorder = levelNum <= 3 ? '#a5d6a7' : levelNum <= 6 ? '#ffcc80' : levelNum <= 8 ? '#ef9a9a' : '#ce93d8'
+  return (
+    <span
+      className={styles.diffBadge}
+      style={{ color: diffColor, background: diffBg, border: `1px solid ${diffBorder}` }}
+    >
+      {diff}
+    </span>
+  )
+})()}
                 <span className={styles.ptsTag}>{qData?.marks || 2} Marks</span>
                 <button
                   className={`${styles.markBtn} ${isMarkedQ ? styles.markBtnActive : ''}`}

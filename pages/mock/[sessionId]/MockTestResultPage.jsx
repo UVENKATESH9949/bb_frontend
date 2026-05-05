@@ -34,10 +34,11 @@ export default function MockTestResultPage() {
       const storedState = JSON.parse(sessionStorage.getItem('mockState') || '{}')
       const resultData = stored.result?.data ?? stored.result ?? null
       const questions = storedState.test?.questions || []
+      const unwrappedQuestions = questions.map(item => item?.question ?? item)
       const answers = resultData?.answers || []
 
-      const mergedQuestions = questions.map(q => {
-        const answer = answers.find(a => a.questionId === q.id)
+      const mergedQuestions = unwrappedQuestions.map(q => {
+  const answer = answers.find(a => a.questionId === q.id)
         return {
           question: q,
           difficulty: q.difficultyLevel,
@@ -507,8 +508,10 @@ export default function MockTestResultPage() {
                         )}
                         {q.explanation && (
                           <div style={{ marginTop: 10, fontSize: '.75rem', color: '#94a3b8', background: '#0b1120', border: '1px solid #1e2d45', borderRadius: 6, padding: '8px 12px', lineHeight: 1.6 }}>
-                            💡 {q.explanation?.howToSolve || q.explanation?.whatIsAsked || q.explanation?.methods || (typeof q.explanation === 'string' ? q.explanation : '')}
-                          </div>
+💡 {typeof q.explanation === 'string'
+  ? q.explanation
+  : q.explanation?.howToSolve || q.explanation?.whatIsAsked || ''}
+                            </div>
                         )}
                       </div>
                     )

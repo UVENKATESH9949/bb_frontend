@@ -4,7 +4,7 @@
  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 /* ── 5a. MCQ ── */
 export default function McqQuestion({ question, selectedAnswer, onAnswer, isMarked, onMark, showResult, hideMeta = false, showHint = false }) {
-    const options = question.options || [];
+    const options = question.mcqPayload?.options || question.options || [];
   const getStyle = (i) => {
     const base = {
       display: "flex", alignItems: "center", gap: 12,
