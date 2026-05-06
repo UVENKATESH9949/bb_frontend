@@ -3,8 +3,8 @@
 
 /* ── 5b. True / False ── */
 export default function TrueFalseQuestion({ question, selectedAnswer, onAnswer, isMarked, onMark, showResult }) {
-  const options  = question.options || [{ optionText: "True" }, { optionText: "False" }];
-  const corrIdxs = question.correctOptions || options.map((o, i) => (o.isCorrect || o.correct) ? i : -1).filter(i => i !== -1);
+  const options = question.mcqPayload?.options || question.options || [{ optionText: "True" }, { optionText: "False" }];
+  const corrIdxs = options.map((o, i) => (o.isCorrect || o.correct) ? i : -1).filter(i => i !== -1);
  
   const btnStyle = (i) => {
     const base = { flex: 1, padding: 18, borderRadius: 14, fontSize: 15, fontWeight: 700, border: "1.5px solid var(--border)", background: "var(--surface)", color: "var(--sub)", cursor: "pointer", fontFamily: "var(--font)", transition: "all .18s" };

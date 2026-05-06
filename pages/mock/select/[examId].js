@@ -4,6 +4,7 @@ import { useAuth } from '../../../context/AuthContext';
 import ProtectedRoute from '../../../components/auth/ProtectedRoute';
 import api from '../../../utils/api';
 import Layout from '../../../components/layout/Layout';
+import { normalizeMockResponse } from '../questionNormalizer';
 
 // ── Shared exam metadata ──────────────────────────────────────────────────────
 const EXAM_META = {
@@ -100,10 +101,11 @@ function ExamLevelsPage() {
       totalQuestions: levelObj.questions,
     })
     const sessionData = res.data?.data
+    const normalized = normalizeMockResponse(res.data)
     // Store full session so play page can use it directly
     sessionStorage.setItem('mockState', JSON.stringify({
-      attempt: sessionData,
-      test: sessionData,
+      attempt: normalized.attempt,
+      test: normalized.test,
     }))
     router.push(`/mock/${sessionData.id}/MockTestInstructionsPage`)
   } catch (err) {

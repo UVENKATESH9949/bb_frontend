@@ -140,6 +140,443 @@
   font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
 }
 
+/* Coding exam workspace */
+.codingShell {
+  height: calc(100vh - 168px);
+  min-height: 620px;
+  border: 1px solid #c8d3e1;
+  background: #edf1f6;
+  color: #1f2a37;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.codingTopStrip {
+  height: 44px;
+  flex-shrink: 0;
+  background: #243a57;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid #162942;
+}
+
+.codingTopLeft,
+.codingTopRight,
+.codingToolbarBtns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.codingProblemNo {
+  background: #1565c0;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 4px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.codingTitle {
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codingChip,
+.codingChipDanger {
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.1);
+  white-space: nowrap;
+}
+
+.codingChipDanger {
+  color: #ffe2e2;
+  background: rgba(183,28,28,.55);
+  border-color: rgba(255,255,255,.22);
+}
+
+.codingGrid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(360px, 42%) minmax(480px, 58%);
+  gap: 0;
+}
+
+.codingProblemPane,
+.codingEditorPane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.codingProblemPane {
+  background: #fff;
+  border-right: 1px solid #c8d3e1;
+}
+
+.codingPaneHeader,
+.codingBottomTabs {
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 10px;
+  background: #eef3f8;
+  border-bottom: 1px solid #c8d3e1;
+}
+
+.codingTab,
+.codingTabActive,
+.codingBottomTabs button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  background: transparent;
+  color: #536477;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.codingTabActive,
+.codingBottomActive {
+  background: #fff !important;
+  color: #1565c0 !important;
+  border-color: #c8d3e1 !important;
+}
+
+.codingScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 22px 24px 30px;
+}
+
+.codingQuestionTitle {
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 800;
+  color: #172033;
+  margin: 0 0 16px;
+}
+
+.codingCallout {
+  border: 1px solid #b8d4f2;
+  border-left: 4px solid #1565c0;
+  background: #f1f7ff;
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.codingCallout strong,
+.codingSection h3 {
+  color: #172033;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.codingSection {
+  margin-bottom: 20px;
+}
+
+.codingSection h3 {
+  margin: 0 0 8px;
+}
+
+.codingSection p,
+.codingSample p,
+.codingList {
+  color: #425466;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+}
+
+.codingSection pre,
+.codingSample pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #f7f9fc;
+  border: 1px solid #d8e1ec;
+  border-radius: 4px;
+  padding: 11px 12px;
+  color: #1e293b;
+  font: 13px/1.65 Consolas, "Courier New", monospace;
+}
+
+.codingComplexityGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.codingComplexityGrid div {
+  background: #f8fafc;
+  border: 1px solid #d8e1ec;
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+
+.codingComplexityGrid span,
+.codingCaseCard span {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-bottom: 4px;
+}
+
+.codingComplexityGrid strong,
+.codingCaseCard strong {
+  color: #1e293b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.codingSample {
+  border: 1px solid #d8e1ec;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+.codingSampleHead {
+  height: 34px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #d8e1ec;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  color: #1e3a5f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.codingSampleHead em {
+  color: #b45309;
+  font-style: normal;
+  font-size: 11px;
+}
+
+.codingIOGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px;
+}
+
+.codingIOGrid label {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.codingSample p {
+  padding: 0 12px 12px;
+  font-size: 12px;
+}
+
+.codingList {
+  padding-left: 18px;
+}
+
+.codingList li {
+  margin-bottom: 6px;
+}
+
+.codingTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.codingTags span {
+  border: 1px solid #c8d3e1;
+  background: #f8fafc;
+  color: #475569;
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.codingEditorPane {
+  background: #101820;
+}
+
+.codingEditorToolbar {
+  height: 48px;
+  flex-shrink: 0;
+  background: #172230;
+  border-bottom: 1px solid #2c3a49;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+
+.codingSelectGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.codingSelectGroup label {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.codingSelectGroup select {
+  height: 30px;
+  min-width: 126px;
+  border: 1px solid #3b4a5d;
+  background: #0f1720;
+  color: #e2e8f0;
+  border-radius: 4px;
+  padding: 0 9px;
+  font-weight: 700;
+}
+
+.codingGhostBtn,
+.codingRunBtn,
+.codingSubmitBtn {
+  height: 30px;
+  border-radius: 4px;
+  padding: 0 12px;
+  border: 1px solid #3b4a5d;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.codingGhostBtn {
+  background: transparent;
+  color: #cbd5e1;
+}
+
+.codingRunBtn {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+.codingSubmitBtn {
+  background: #138a43;
+  color: #fff;
+  border-color: #138a43;
+}
+
+.codingEditorFrame {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  background: #0b1117;
+}
+
+.codingEditorGutter {
+  overflow: hidden;
+  background: #101820;
+  border-right: 1px solid #253243;
+  padding: 14px 0;
+  color: #64748b;
+  font: 13px/1.65 Consolas, "Courier New", monospace;
+  text-align: right;
+}
+
+.codingEditorGutter span {
+  display: block;
+  padding-right: 12px;
+}
+
+.codingEditor {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  resize: none;
+  border: 0;
+  outline: none;
+  padding: 14px 16px;
+  background: #0b1117;
+  color: #dbeafe;
+  font: 13px/1.65 Consolas, "Courier New", monospace;
+  tab-size: 4;
+}
+
+.codingBottomPanel {
+  height: 170px;
+  flex-shrink: 0;
+  background: #fff;
+  border-top: 1px solid #c8d3e1;
+  display: flex;
+  flex-direction: column;
+}
+
+.codingBottomTabs {
+  height: 38px;
+  align-items: flex-end;
+}
+
+.codingBottomTabs button {
+  height: 30px;
+}
+
+.codingCaseStrip {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  background: #fff;
+}
+
+.codingCaseCard {
+  border: 1px solid #d8e1ec;
+  border-radius: 4px;
+  padding: 10px 12px;
+  background: #f8fafc;
+}
+
 /* ── Writing ── */
 .writingArea {
   width: 100%; min-height: 160px; padding: 14px 16px;

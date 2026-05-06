@@ -1,7 +1,7 @@
 import { forwardRef, useEffect } from 'react'
 import MonacoEditor from './MonacoEditor'
 import BottomPanel from './BottomPanel'
-import { LANGUAGES, STARTER } from '../constants'
+import { LANGUAGES, STARTER } from './constants'
 
 const TOPBAR_H  = 50
 const TOOLBAR_H = 44

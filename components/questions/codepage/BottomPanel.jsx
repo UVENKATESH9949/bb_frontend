@@ -1,4 +1,4 @@
-import { BOTTOM_TABS } from '../constants'
+import { BOTTOM_TABS } from './constants'
 
 export default function BottomPanel({
   height,

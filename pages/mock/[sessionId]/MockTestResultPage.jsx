@@ -33,6 +33,13 @@ export default function MockTestResultPage() {
       const stored = JSON.parse(sessionStorage.getItem('mockResult') || '{}')
       const storedState = JSON.parse(sessionStorage.getItem('mockState') || '{}')
       const resultData = stored.result?.data ?? stored.result ?? null
+      if (resultData?.questions?.length) {
+        setResult(resultData)
+        setTest(stored.test ?? storedState.test ?? null)
+        setIsDemoMode(!!resultData.demoMode)
+        setLoading(false)
+        return
+      }
       const questions = storedState.test?.questions || []
       const unwrappedQuestions = questions.map(item => item?.question ?? item)
       const answers = resultData?.answers || []

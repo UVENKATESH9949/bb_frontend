@@ -1,10 +1,10 @@
-import { LEFT_TABS } from '../constants'
-import DescriptionTab    from '../tabs/DescriptionTab'
-import { HintsTab }      from '../tabs/HintsTab'
-import { EditorialTab }  from '../tabs/EditorialTab'
-import { SubmissionsTab } from '../tabs/SubmissionsTab'
-import { DiscussionTab } from '../tabs/DiscussionTab'
-import { NotesTab }      from '../tabs/NotesTab'
+import { LEFT_TABS } from './constants'
+import DescriptionTab from './tabs/DescriptionTab'
+import { HintsTab } from './tabs/HintsTab'
+import { EditorialTab } from './tabs/EditorialTab'
+import { SubmissionsTab } from './tabs/SubmissionsTab'
+import { DiscussionTab } from './tabs/DiscussionTab'
+import { NotesTab } from './tabs/NotesTab'
 
 export default function LeftPanel({
   width,

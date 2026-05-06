@@ -5,12 +5,16 @@ import TrueFalseQuestion from '../../components/questions/Truefalsequestion'
 import FillBlankQuestion from '../../components/questions/FillBlankQuestion'
 import ArrangementQuestion from '../../components/questions/ArrangementQuestion'
 import ImageQuestion from '@/components/questions/ImageQuestion'
+import CodeSnippetQuestion from '../../components/questions/CodeSnippetQuestion'
+import WritingQuestion from '../../components/questions/WritingQuestion'
 
-const MCQ_TYPES = ['mcq']
-const DI_TYPES = ['table_di', 'bar_chart_di', 'pie_chart_di', 'line_graph_di', 'caselet_di']
-const MULTI_CORRECT_TYPES = ['multi_correct',]
+const MCQ_TYPES = ['mcq', 'synonym_antonym', 'error_spotting']
+const DI_TYPES = ['reading_comprehension', 'cloze_test', 'table_di', 'bar_chart_di', 'pie_chart_di', 'line_graph_di', 'caselet_di']
+const CODE_TYPES = ['code_output', 'code_fill', 'sql_output', 'flowchart_mcq', 'code_write', 'code_debug']
+const WRITING_TYPES = ['writing', 'mail_write', 'essay_write', 'text_answer']
+const MULTI_CORRECT_TYPES = ['multi_correct']
 const TRUE_FALSE_TYPES = ['true_false']
-const FILL_BLANK_TYPES = ['fill_blank']
+const FILL_BLANK_TYPES = ['fill_blank', 'text']
 const ARRANGEMENT_TYPES = ['arrangement', 'para_jumble', 'sentence_arrangement']
 const IMAGE_TYPES = [
   'mirror_image', 'water_image', 'image_options',
@@ -26,8 +30,6 @@ export default function MockQuestionRenderer({
 }) {
   if (!question) return null
   const type = (question.type || question.questionType || '').toLowerCase()
-  console.log('Question type:', JSON.stringify(type), question.type, question.questionType)
-  console.log('Full question:', JSON.stringify(question, null, 2))  // add this
 
   if (MCQ_TYPES.includes(type)) {
     return (
@@ -46,6 +48,35 @@ export default function MockQuestionRenderer({
   if (DI_TYPES.includes(type)) {
     return (
       <DIQuestion
+        groupedQuestion={question}
+        selectedAnswers={selectedAnswer || {}}
+        onAnswer={(subQuestionId, answer) => {
+          onAnswer({
+            ...(selectedAnswer || {}),
+            [subQuestionId]: answer,
+          })
+        }}
+        showResult={showResult}
+      />
+    )
+  }
+
+  if (CODE_TYPES.includes(type)) {
+    return (
+      <CodeSnippetQuestion
+        question={question}
+        selectedAnswer={selectedAnswer}
+        onAnswer={onAnswer}
+        isMarked={isMarked}
+        onMark={onMark}
+        showResult={showResult}
+      />
+    )
+  }
+
+  if (WRITING_TYPES.includes(type)) {
+    return (
+      <WritingQuestion
         question={question}
         selectedAnswer={selectedAnswer}
         onAnswer={onAnswer}
@@ -135,7 +166,7 @@ export default function MockQuestionRenderer({
       color: 'var(--text)',
       lineHeight: 1.6,
     }}>
-      This mock question type is temporarily disabled in phase 1. Only MCQ, DI and Multi-Correct questions are active right now.
+      This mock question type is not supported yet: <strong>{type || 'unknown'}</strong>.
     </div>
   )
 }

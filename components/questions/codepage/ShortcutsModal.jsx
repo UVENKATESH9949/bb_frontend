@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { SHORTCUTS } from '../constants'
+import { SHORTCUTS } from './constants'
 
 export default function ShortcutsModal({ onClose }) {
   // Close on Escape

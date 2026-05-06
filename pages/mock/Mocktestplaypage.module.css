@@ -370,6 +370,35 @@
   box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
+.bodyCodeMode {
+  background: #edf1f6;
+}
+
+.qAreaCodeMode {
+  padding: 0;
+  overflow: hidden;
+}
+
+.qCardCodeMode {
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.navBtnsCodeMode {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-top: 1px solid #c8d3e1;
+  background: #f8fafc;
+}
+
 /* Question header strip */
 .qHeader {
   display: flex;

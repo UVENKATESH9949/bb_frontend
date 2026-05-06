@@ -13,7 +13,10 @@ export default function MockTestPlayPage() {
   const { user } = useAuth()
   const { sessionId: id } = router.query
   const { attempt: initAttempt, test } = (() => {
-    try { return JSON.parse(sessionStorage.getItem('mockState') || '{}') } catch { return {} }
+    try {
+      if (typeof window === 'undefined') return {}
+      return JSON.parse(sessionStorage.getItem('mockState') || '{}')
+    } catch { return {} }
   })()
   const isDemoMode = !initAttempt || !test
   const activeTest = test || mockDemoTest
@@ -222,7 +225,7 @@ const question = questionItem?.question ?? questionItem
 api.post(`/mock/${id}/answer?userId=${user?.id}`, {
       sessionId: parseInt(id),
       questionId: question?.id,
-      userAnswer: ans !== null ? String(ans) : null,
+      userAnswer: ans !== null ? (typeof ans === 'string' ? ans : JSON.stringify(ans)) : null,
       timeTakenSeconds: Math.round((Date.now() - startRef.current) / 1000),
       isAttempted: ans !== null,
       isMarkedReview: marked[gIdx] || false
@@ -308,19 +311,36 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
     saveAnswer(globalIdx)
     const timeTaken = Math.round((Date.now() - startRef.current) / 1000)
     if (isDemoMode) {
+      const isAnswerCorrect = (question, userAnswer) => {
+        if (question?.subQuestions?.length) {
+          const answerMap = userAnswer && typeof userAnswer === 'object' ? userAnswer : {}
+          return question.subQuestions.every(subQ => isAnswerCorrect(subQ, answerMap[subQ.id]))
+        }
+        const correctIdxs = question.correctOptions?.length
+          ? question.correctOptions
+          : (question.options || []).map((opt, idx) => (opt?.isCorrect || opt?.correct) ? idx : -1).filter(idx => idx >= 0)
+
+        if (Array.isArray(userAnswer)) {
+          return correctIdxs.length === userAnswer.length && correctIdxs.every(idx => userAnswer.includes(idx))
+        }
+        if (['fill_blank', 'code_fill'].includes(question.type)) {
+          const accepted = question.acceptedAnswers?.length
+            ? question.acceptedAnswers
+            : [question.correctAnswer].filter(Boolean)
+          return accepted.some(ans => String(ans).trim().toLowerCase() === String(userAnswer || '').trim().toLowerCase())
+        }
+        return correctIdxs.includes(userAnswer)
+      }
+
       const questionsForResult = questions.map((item, index) => {
-        const question = item.question
+        const question = item.question ?? item
         const userAnswer = answers[index]
-        const correctIdx =
-          question.correctOptions?.[0] ??
-          question.options?.findIndex(opt => opt?.isCorrect || opt?.correct) ??
-          -1
         const isSkipped = userAnswer === undefined || userAnswer === null
-        const isCorrect = !isSkipped && userAnswer === correctIdx
+        const isCorrect = !isSkipped && isAnswerCorrect(question, userAnswer)
 
         return {
           question,
-          difficulty: item.difficulty,
+          difficulty: item.difficulty || question.difficulty,
           userAnswer,
           isSkipped,
           isCorrect,
@@ -385,7 +405,6 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
       const r = await api.post(`/mock/${id}/submit?userId=${user?.id}`, {
         timeTakenSeconds: timeTaken, timedOut, violations: warningRef.current
       })
-      console.log('Submit response:', r.data) // ← add this
       sessionStorage.setItem('mockResult', JSON.stringify({
         result: r.data?.data ?? r.data,
         test: activeTest
@@ -412,12 +431,18 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
   const cancelSubmit = () => setShowSubmitConfirm(false)
   const closeError = () => setShowErrorModal(false)
 
-  if (!attempt || !q) return null
-
   const qData = q
+  const qType = (qData?.type || qData?.questionType || '').toLowerCase()
+  const isCodingQuestion = ['code_write', 'code_debug'].includes(qType)
   const isMarkedQ = marked[globalIdx] || false
   const timeWarning = hasSections ? sectionTime < 120 : overallTime < 300
   const sectionAnswered = sectionQuestions.filter((_, li) => answers[localToGlobal(li)] !== undefined).length
+
+  useEffect(() => {
+    if (isCodingQuestion) setPanelOpen(false)
+  }, [isCodingQuestion, globalIdx])
+
+  if (!attempt || !q) return null
 
   const getStatus = (localIdx) => {
     const gi = localToGlobal(localIdx)
@@ -426,13 +451,6 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
     return 'unanswered'
   }
 
-  /* ═══════════════════════════════════════════════════════════════
-   MockTestPlayPage.jsx  — Enterprise CBT Theme (render section)
-   Replace only the RETURN block in your existing file.
-   All state/logic/handlers above remain unchanged.
-   ═══════════════════════════════════════════════════════════════ */
-
-  /* ── replace your existing return(...) with this ── */
   return (
     <div
       className={styles.page}
@@ -694,14 +712,14 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
       {/* ══════════════════════════════════════════════════
           BODY  (question area + panel)
           ══════════════════════════════════════════════════ */}
-      <div className={styles.body}>
+      <div className={`${styles.body} ${isCodingQuestion ? styles.bodyCodeMode : ''}`}>
 
         {/* ── QUESTION AREA ── */}
-        <div className={styles.qArea}>
-          <div className={styles.qCard}>
+        <div className={`${styles.qArea} ${isCodingQuestion ? styles.qAreaCodeMode : ''}`}>
+          <div className={`${styles.qCard} ${isCodingQuestion ? styles.qCardCodeMode : ''}`}>
 
             {/* Question header */}
-            <div className={styles.qHeader}>
+            {!isCodingQuestion && <div className={styles.qHeader}>
               <span className={styles.qNumberTag}>
                 Q {hasSections ? `${currentSection + 1}.${current + 1}` : current + 1}
               </span>
@@ -729,7 +747,7 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
                   🔖 {isMarkedQ ? 'Marked for Review' : 'Mark for Review'}
                 </button>
               </div>
-            </div>
+            </div>}
 
             {/* Question renderer */}
             <MockQuestionRenderer
@@ -743,7 +761,7 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
             />
 
             {/* Nav buttons */}
-            <div className={styles.navBtns}>
+            <div className={`${styles.navBtns} ${isCodingQuestion ? styles.navBtnsCodeMode : ''}`}>
               <button
                 className={styles.navBtn}
                 onClick={() => goTo(current - 1)}

@@ -44,7 +44,15 @@ export default function MockTestInstructionsPage() {
     if (!sessionId) return
     try {
       const stored = JSON.parse(sessionStorage.getItem('mockState') || '{}')
-      setTest(stored.test)
+      if (!stored.test && isDemo) {
+        sessionStorage.setItem('mockState', JSON.stringify({
+          attempt: mockDemoAttempt,
+          test: mockDemoTest,
+        }))
+        setTest(mockDemoTest)
+      } else {
+        setTest(stored.test)
+      }
     } catch {
       setError('Failed to load test data. Please return to the dashboard and try again.')
     }

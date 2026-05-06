@@ -1,7 +1,8 @@
  import QuestionMeta from './QuestionMeta'
 /* ── 5d. Fill Blank / Cloze ── */
-export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, onChangeText, onSubmit, textAnswer, isMarked, onMark, showResult, hideSubmit }) {  const blanks    = question.fillBlankAnswers || [];
-  const isSimple  = blanks.length === 0;
+export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, onChangeText, onSubmit, textAnswer, isMarked, onMark, showResult, hideSubmit }) {  
+  const blanks = question.fillBlankPayload?.blanks || question.fillBlankAnswers || [];
+const isSimple = blanks.length === 0;
   const isMulti   = blanks.length > 1;
  
   const getValue = (i) => {
@@ -21,7 +22,7 @@ export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, 
   };
  
   const checkCorrect = (i) => {
-    if (isSimple) return String(getValue(0)).trim().toLowerCase() === (question.correctAnswer || "").trim().toLowerCase();
+    if (isSimple) return String(getValue(0)).trim().toLowerCase() === (blanks[0]?.correctAnswer || question.correctAnswer || "").trim().toLowerCase();
     const blank = blanks[i];
     const val = String(getValue(i)).trim();
     if (!blank?.correctAnswer) return false;
@@ -29,7 +30,7 @@ export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, 
   };
  
   // Cloze inline rendering
-  const isCloze = question.type === "cloze_test" && question.passageText;
+  const isCloze = (question.questionType || question.type) === "cloze_test" && question.passageText;
   const renderCloze = () => {
     if (!question.passageText) return null;
     let blankIdx = 0;
@@ -62,7 +63,7 @@ export default function FillBlankQuestion({ question, selectedAnswer, onAnswer, 
  
   return (
     <div>
-      <QuestionMeta question={question} isMarked={isMarked} onMark={onMark} typeName={question.type === "cloze_test" ? "CLOZE TEST" : "FILL BLANK"} />
+      <QuestionMeta question={question} isMarked={isMarked} onMark={onMark} typeName={(question.questionType || question.type) === "cloze_test" ? "CLOZE TEST" : "FILL BLANK"} />
       <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.75, color: "var(--text)", marginBottom: 16 }}>{question.questionText || question.question}</div>
       {question.hint && !showResult && (
         <div style={{ background: "rgba(59,130,246,.07)", border: "1px solid rgba(59,130,246,.2)", borderRadius: 10, padding: "11px 14px", fontSize: 13, color: "#93c5fd", marginBottom: 16 }}>💡 {question.hint}</div>

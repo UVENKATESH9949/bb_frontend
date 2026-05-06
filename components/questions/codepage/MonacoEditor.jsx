@@ -1,6 +1,6 @@
 import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
-import { useMonaco } from '../hooks/useMonaco'
-import { LANGUAGES } from '../constants'
+import { useMonaco } from './hooks/useMonaco'
+import { LANGUAGES } from './constants'
 
 /**
  * MonacoEditor

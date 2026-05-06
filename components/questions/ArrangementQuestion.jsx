@@ -6,15 +6,17 @@ export default function ArrangementQuestion({ question, selectedAnswer, onAnswer
     // const parseJSON = (str, fallback) => { try { return JSON.parse(str) } catch { return fallback } }
   const parseJSON = (str, fallback) => { try { return JSON.parse(str) } catch { return fallback } }
 
-const rawSegs = question.segments || parseJSON(question.segmentsJson, []);
+const payload = question.arrangementPayload || question
+const rawSegs = payload.segments || parseJSON(question.segmentsJson, []);
 
-const normalizedSegs = rawSegs.map((seg) =>
+const SEG_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
+const normalizedSegs = rawSegs.map((seg, idx) =>
   typeof seg === 'string'
-    ? { label: seg, text: seg }
-    : { label: seg.label, text: seg.text }
+    ? { label: SEG_LABELS[idx], text: seg }
+    : { label: seg.label || SEG_LABELS[idx], text: seg.text }
 );
 
-const correctOrder = question.correctOrder || question.arrangementQuestion?.correctOrder || "";
+const correctOrder = payload.correctOrder || question.correctOrder || "";
 
 const [items, setItems] = useState(() => {
   if (selectedAnswer) {
@@ -42,7 +44,7 @@ useEffect(() => {
  
   return (
     <div>
-      <QuestionMeta question={question} isMarked={isMarked} onMark={onMark} typeName={question.type === "para_jumble" ? "PARA JUMBLE" : "ARRANGEMENT"} />
+      <QuestionMeta question={question} isMarked={isMarked} onMark={onMark} typeName={(question.questionType || question.type) === "PARA_JUMBLE" ? "PARA JUMBLE" : "ARRANGEMENT"} />
       <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.75, color: "var(--text)", marginBottom: 14 }}>{question.questionText || question.question}</div>
       {!showResult && <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 12 }}>↕ Drag and drop to arrange in the correct order</div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 7, marginBottom: 16 }}>

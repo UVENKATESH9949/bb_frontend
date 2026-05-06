@@ -13,8 +13,6 @@ export default function ImageQuestion({
   const optionImages = question.optionImages
     || parseJSON(imgQ.optionImagesJson || imgQ.optionImages || '[]', [])
 
-    console.log('Full question:', JSON.stringify(question, null, 2))
-
   // Supporting/series images: for pattern_matrix, figure_series
   const supportingImages = question.seriesImages
     || parseJSON(imgQ.supportingImagesJson || imgQ.seriesImages || '[]', [])
@@ -31,16 +29,6 @@ export default function ImageQuestion({
     if (i === selectedAnswer && i !== correctIndex) return `${styles.imgOption} ${styles.imgOptionWrong}`
     return styles.imgOption
   }
-
-  console.log('ImageQuestion debug:', {
-  type,
-  mainImageUrl: imgQ.mainImageUrl,
-  imageUrl: question.imageUrl,
-  optionImages,
-  supportingImages,
-  matrixImages,
-  rawQuestion: question
-})
 
   // ── Pattern Matrix 3×3 ──
   const renderMatrix = () => {

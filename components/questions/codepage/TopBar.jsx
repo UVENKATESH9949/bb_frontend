@@ -1,4 +1,4 @@
-import { DIFFICULTY_STYLE } from '../constants'
+import { DIFFICULTY_STYLE } from './constants'
 
 export default function TopBar({
   question,
