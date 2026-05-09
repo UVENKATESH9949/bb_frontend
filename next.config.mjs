@@ -10,4 +10,4 @@ const nextConfig = {
   },
 }
 
-export default nextConfig  // ← ES module syntax, not module.exports
+export default nextConfig

@@ -1,10 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
-import api from '../../../utils/api'
-import { mockDemoTest, mockDemoAttempt } from '../mockDemoData'
 import styles from '../MockTestPage.module.css'
-
-const IS_DEMO_ID = 'demo-attempt-001'
 
 const INSTRUCTIONS = [
   'The examination timer starts automatically once you click "Proceed to Examination". It cannot be paused.',
@@ -31,8 +27,6 @@ export default function MockTestInstructionsPage() {
   const router = useRouter()
   const { sessionId } = router.query
 
-  const isDemo = sessionId === IS_DEMO_ID
-
   const [test,      setTest]      = useState(null)
   const [loading,   setLoading]   = useState(true)
   const [starting,  setStarting]  = useState(false)
@@ -44,15 +38,8 @@ export default function MockTestInstructionsPage() {
     if (!sessionId) return
     try {
       const stored = JSON.parse(sessionStorage.getItem('mockState') || '{}')
-      if (!stored.test && isDemo) {
-        sessionStorage.setItem('mockState', JSON.stringify({
-          attempt: mockDemoAttempt,
-          test: mockDemoTest,
-        }))
-        setTest(mockDemoTest)
-      } else {
-        setTest(stored.test)
-      }
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTest(stored.test || null)
     } catch {
       setError('Failed to load test data. Please return to the dashboard and try again.')
     }
@@ -118,9 +105,6 @@ export default function MockTestInstructionsPage() {
           </div>
         </div>
         <div className={styles.instrHeaderRight}>
-          {isDemo && (
-            <div className={styles.demoBadge}>⚗ Demo Mode</div>
-          )}
           <div className={styles.instrHeaderMeta}>
             <span className={styles.instrHeaderMetaLabel}>Session ID</span>
             <span className={styles.instrHeaderMetaVal}>{sessionId}</span>
@@ -166,7 +150,6 @@ export default function MockTestInstructionsPage() {
                   <div className={styles.instrTagRow}>
                     <span className={styles.instrTagBlue}>Computer Based Test</span>
                     <span className={styles.instrTagGreen}>Active</span>
-                    {isDemo && <span className={styles.instrTagAmber}>Demo</span>}
                   </div>
                   <div className={styles.instrExamTitle}>{test.title}</div>
                   {test.description && (

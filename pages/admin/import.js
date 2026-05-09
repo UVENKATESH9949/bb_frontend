@@ -150,9 +150,10 @@ export default function BulkImportPage() {
     try {
       // Parse file locally to get raw questions for review panel
       const text = await file.text();
-      const allRows = fileType === 'json'
-        ? JSON.parse(text)
-        : null; // CSV parsing handled by backend only
+      const parsed = fileType === 'json' ? JSON.parse(text) : null;
+      const allRows = Array.isArray(parsed)
+        ? parsed
+        : (parsed?.questions && Array.isArray(parsed.questions) ? parsed.questions : []);
 
       const res = fileType === 'json'
         ? await validateJsonImport(file)
@@ -185,21 +186,8 @@ export default function BulkImportPage() {
       let res;
       if (fileType === 'json') {
         // Re-build file from remaining validRows after deletions
-const cleanRows = validRows.map(({ _rowIndex, ...row }) => {
-  const newRow = { ...row };
-
-  // 🔥 Fix for arrangement questions
-  if (
-    newRow.questionType === "SENTENCE_ARRANGEMENT" ||
-    newRow.questionType === "PARA_JUMBLE"
-  ) {
-    newRow.arrangementType = newRow.questionType;
-    delete newRow.questionType; // 🚨 REQUIRED
-  }
-
-  return newRow;
-});
-const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' });  
+const cleanRows = validRows.map(({ _rowIndex, ...row }) => ({ ...row }));
+const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' });
       const trimmedFile = new File([blob], file.name, { type: 'application/json' });
         res = await confirmJsonImport(trimmedFile);
       } else {
@@ -222,8 +210,9 @@ const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' })
     } catch { alert('Template download failed'); }
   };
 
-  const reset = () => {
-    setFile(null); setStep('idle'); setReport(null); setError(null); setValidRows([]);
+  const reset = (keepFile = false) => {
+    if (!keepFile) setFile(null);
+    setStep('idle'); setReport(null); setError(null); setValidRows([]);
   };
 
   return (
@@ -271,7 +260,7 @@ const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' })
           {/* Upload */}
           <div className={styles.uploadZone}
             onDragOver={e => e.preventDefault()}
-            onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { setFile(f); reset(); setStep('idle'); } }}
+            onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { setFile(f); reset(true); } }}
           >
             {file ? (
               <div className={styles.fileInfo}>
@@ -418,7 +407,7 @@ const blob = new Blob([JSON.stringify(cleanRows)], { type: 'application/json' })
               
               <div key={row._rowIndex} className={styles.reviewCard}>
                 <div className={styles.reviewCardTop}>
-                  <span className={styles.reviewTypeBadge}>{getDisplayType(question)}</span>
+                  <span className={styles.reviewTypeBadge}>{getDisplayType(row)}</span>
                   <span className={styles.reviewDifficulty}>{row.difficultyLevel}</span>
                   <button
                     className={styles.reviewPreviewBtn}

@@ -245,8 +245,8 @@ export const normalizeGroupedQuestion = group => {
   }
 }
 
-export const normalizeMockResponse = response => {
-  const data = response?.data || response || {}
+export const normalizeMockResponse = payload => {
+  const data = payload?.data?.data || payload?.data || payload || {}
   const questions = (data.questions || []).map((item, index) => {
     if (item.itemType === 'GROUPED' || item.groupedQuestion) {
       const group = normalizeGroupedQuestion(item.groupedQuestion || item)
@@ -257,10 +257,10 @@ export const normalizeMockResponse = response => {
   }).filter(item => item.question)
 
   const test = {
-    _id: data.id || 'demo-mock-test',
-    title: `${data.examType || 'Demo'} Enterprise Mock`,
-    description: response?.message || 'Frontend demo mock generated from Data.json.',
-    instructions: 'Demo mode uses local Data.json and stores responses in the browser only.',
+    _id: data.id,
+    title: data.title || `${data.examType || 'Mock'} Mock Test`,
+    description: data.description || '',
+    instructions: data.instructions || '',
     timeLimitMinutes: data.timeLimitMinutes || 60,
     totalQuestions: data.totalQuestions || questions.length,
     totalMarks: data.maxPossibleScore || questions.reduce((sum, item) => sum + (item.question?.marks || item.question?.points || 1), 0),
@@ -270,7 +270,7 @@ export const normalizeMockResponse = response => {
   }
 
   const attempt = {
-    _id: data.id || 'demo-attempt-001',
+    _id: data.id,
     currentSection: 0,
     sectionAttempts: [],
     startedAt: data.startTime || new Date().toISOString(),
@@ -278,4 +278,8 @@ export const normalizeMockResponse = response => {
   }
 
   return { test, attempt }
+}
+
+export default function QuestionNormalizerPage() {
+  return null
 }

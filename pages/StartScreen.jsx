@@ -110,3 +110,7 @@ function StartScreen({ mock, questions, onStart }) {
     </div>
   );
 }
+
+export default function StartScreenPage() {
+  return null;
+}

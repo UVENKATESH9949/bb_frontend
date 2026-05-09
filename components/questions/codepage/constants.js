@@ -80,3 +80,9 @@ export const BOTTOM_TABS = [
   { id: 'results',   label: 'Results' },
   { id: 'console',   label: 'Console' },
 ]
+
+// ── Mock mode tabs (hidden features) ──
+export const MOCK_LEFT_TABS = [
+  { id: 'description', label: 'Description' },
+  // hints, editorial, submissions, discussion, notes are hidden in mock
+]

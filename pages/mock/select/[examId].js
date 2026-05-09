@@ -101,7 +101,7 @@ function ExamLevelsPage() {
       totalQuestions: levelObj.questions,
     })
     const sessionData = res.data?.data
-    const normalized = normalizeMockResponse(res.data)
+    const normalized = normalizeMockResponse(res)
     // Store full session so play page can use it directly
     sessionStorage.setItem('mockState', JSON.stringify({
       attempt: normalized.attempt,

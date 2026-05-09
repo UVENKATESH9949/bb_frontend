@@ -1,9 +1,9 @@
+/* eslint-disable react-hooks/immutability, react-hooks/purity */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/router'
 import api from '../../../utils/api'
 import styles from '../Mocktestplaypage.module.css'
 import MockQuestionRenderer from '../MockQuestionRenderer'
-import { mockDemoAttempt, mockDemoTest } from '../mockDemoData'
 import { useAuth } from '../../../context/AuthContext'
 // inside component:
 
@@ -18,9 +18,8 @@ export default function MockTestPlayPage() {
       return JSON.parse(sessionStorage.getItem('mockState') || '{}')
     } catch { return {} }
   })()
-  const isDemoMode = !initAttempt || !test
-  const activeTest = test || mockDemoTest
-  const activeAttempt = initAttempt || mockDemoAttempt
+  const activeTest = test
+  const activeAttempt = initAttempt
 
   const [attempt, setAttempt] = useState(activeAttempt)
   const [current, setCurrent] = useState(0)
@@ -98,7 +97,7 @@ export default function MockTestPlayPage() {
   }, [showExitConfirm])
 
   useEffect(() => {
-    if (!attempt) { router.push('/mock/select'); return }
+    if (!attempt || !activeTest) { router.push('/mock/select'); return }
     const t = setTimeout(() => enterFullscreen(), 300)
     if (hasSections) {
       const firstSection = activeTest?.sections?.[0]
@@ -218,7 +217,6 @@ export default function MockTestPlayPage() {
   const toggleMark = () => setMarked(m => ({ ...m, [globalIdx]: !m[globalIdx] }))
 
   const saveAnswer = (gIdx) => {
-    if (isDemoMode) return
     const ans = answers[gIdx] ?? null
     const questionItem = questions[gIdx]
 const question = questionItem?.question ?? questionItem
@@ -259,24 +257,17 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
     for (let li = 0; li < sectionQuestions.length; li++) saveAnswer(localToGlobal(li))
     const timeTaken = sectionAttempt?.startedAt
       ? Math.round((Date.now() - new Date(sectionAttempt.startedAt).getTime()) / 1000) : 0
-    if (isDemoMode) {
-      setSectionSubmitting(false)
-      handleSubmit(timedOut, timedOut ? 'timeout' : 'all_sections_done')
-      return
-    }
     try {
-      const r = await api.post(`/mocktest/attempt/${attempt._id}/section-submit`, {
-        sectionIndex: sectionIdx, timeTakenSeconds: timeTaken
-      })
-      setSectionResult({ ...r.data.sectionResult, title: currentSectionDef?.title })
-      if (r.data.hasNextSection) {
-        const nextSectionDef = activeTest?.sections?.[r.data.nextSectionIndex]
-        setCurrentSection(r.data.nextSectionIndex)
+      const nextSection = sectionIdx + 1
+      if (nextSection < (activeTest?.sections?.length || 0)) {
+        const nextSectionDef = activeTest?.sections?.[nextSection]
+        setSectionResult({ title: currentSectionDef?.title, correct: 0, wrong: 0, skipped: 0 })
+        setCurrentSection(nextSection)
         setCurrent(0)
-        setVisualAnswers({})  // ← reset visual answers on section change
+        setVisualAnswers({})
         setSectionSubmitting(false)
         if (nextSectionDef?.showInstructions) setShowSectionInstr(true)
-        else { setSectionResult(null); startSectionTimer(r.data.nextSectionIndex) }
+        else { setSectionResult(null); startSectionTimer(nextSection) }
       } else {
         setSectionSubmitting(false)
         handleSubmit(false, 'all_sections_done')
@@ -286,7 +277,7 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
       setErrorMsg('Section submit failed: ' + (err.response?.data?.error || 'Unknown error'))
       setShowErrorModal(true)
     }
-  }, [sectionSubmitting, sectionQuestions, answers, currentSection, sectionAttempt, currentSectionDef, attempt, stopSectionTimer, startSectionTimer, isDemoMode, activeTest])
+  }, [sectionSubmitting, sectionQuestions, answers, currentSection, sectionAttempt, currentSectionDef, attempt, stopSectionTimer, startSectionTimer, activeTest])
 
   const startCurrentSection = () => {
     setShowSectionInstr(false)
@@ -310,97 +301,6 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
     try { exitFullscreen() } catch { }
     saveAnswer(globalIdx)
     const timeTaken = Math.round((Date.now() - startRef.current) / 1000)
-    if (isDemoMode) {
-      const isAnswerCorrect = (question, userAnswer) => {
-        if (question?.subQuestions?.length) {
-          const answerMap = userAnswer && typeof userAnswer === 'object' ? userAnswer : {}
-          return question.subQuestions.every(subQ => isAnswerCorrect(subQ, answerMap[subQ.id]))
-        }
-        const correctIdxs = question.correctOptions?.length
-          ? question.correctOptions
-          : (question.options || []).map((opt, idx) => (opt?.isCorrect || opt?.correct) ? idx : -1).filter(idx => idx >= 0)
-
-        if (Array.isArray(userAnswer)) {
-          return correctIdxs.length === userAnswer.length && correctIdxs.every(idx => userAnswer.includes(idx))
-        }
-        if (['fill_blank', 'code_fill'].includes(question.type)) {
-          const accepted = question.acceptedAnswers?.length
-            ? question.acceptedAnswers
-            : [question.correctAnswer].filter(Boolean)
-          return accepted.some(ans => String(ans).trim().toLowerCase() === String(userAnswer || '').trim().toLowerCase())
-        }
-        return correctIdxs.includes(userAnswer)
-      }
-
-      const questionsForResult = questions.map((item, index) => {
-        const question = item.question ?? item
-        const userAnswer = answers[index]
-        const isSkipped = userAnswer === undefined || userAnswer === null
-        const isCorrect = !isSkipped && isAnswerCorrect(question, userAnswer)
-
-        return {
-          question,
-          difficulty: item.difficulty || question.difficulty,
-          userAnswer,
-          isSkipped,
-          isCorrect,
-          pointsEarned: isCorrect ? (question.points || 100) : 0,
-        }
-      })
-
-      const totalCorrect = questionsForResult.filter(item => item.isCorrect).length
-      const totalSkipped = questionsForResult.filter(item => item.isSkipped).length
-      const totalWrong = questionsForResult.length - totalCorrect - totalSkipped
-      const totalScore = questionsForResult.reduce((sum, item) => sum + (item.pointsEarned || 0), 0)
-      const byDifficulty = questions.reduce((acc, item, index) => {
-        const key = item.difficulty || 'Unknown'
-        if (!acc[key]) acc[key] = { correct: 0, total: 0 }
-        acc[key].total += 1
-        if (questionsForResult[index]?.isCorrect) acc[key].correct += 1
-        return acc
-      }, {})
-
-      //   navigate(`/mocktest/${id}/result`, {
-      //     state: {
-      //       test: activeTest,
-      //       result: {
-      //         status: timedOut ? 'timed_out' : 'submitted',
-      //         accuracy: questions.length ? Math.round((totalCorrect / questions.length) * 100) : 0,
-      //         totalCorrect,
-      //         totalWrong,
-      //         totalSkipped,
-      //         totalScore,
-      //         timeTakenSeconds: timeTaken,
-      //         violations: warningRef.current,
-      //         questions: questionsForResult,
-      //         byDifficulty,
-      //         bySubCategory: [],
-      //         demoMode: true,
-      //       },
-      //     },
-      //   })
-
-      const demoResult = {
-        test: activeTest,
-        result: {
-          status: timedOut ? 'timed_out' : 'submitted',
-          accuracy: questions.length ? Math.round((totalCorrect / questions.length) * 100) : 0,
-          totalCorrect,
-          totalWrong,
-          totalSkipped,
-          totalScore,
-          timeTakenSeconds: timeTaken,
-          violations: warningRef.current,
-          questions: questionsForResult,
-          byDifficulty,
-          bySubCategory: [],
-          demoMode: true,
-        },
-      }
-      sessionStorage.setItem('mockResult', JSON.stringify(demoResult))
-      router.push(`/mock/${id}/MockTestResultPage`)
-      return
-    }
     try {
       const r = await api.post(`/mock/${id}/submit?userId=${user?.id}`, {
         timeTakenSeconds: timeTaken, timedOut, violations: warningRef.current
@@ -416,7 +316,7 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
       setErrorMsg('Submit failed: ' + (err.response?.data?.error || 'Unknown error'))
       setShowErrorModal(true)
     }
-  }, [globalIdx, answers, marked, attempt, id, activeTest, exitFullscreen, isDemoMode, questions])
+  }, [globalIdx, answers, marked, attempt, id, activeTest, exitFullscreen, questions])
 
   const handleExitRequest = () => setShowExitConfirm(true)
   const confirmExit = () => { setShowExitConfirm(false); handleSubmit(false, 'user_exit') }
@@ -608,7 +508,6 @@ api.post(`/mock/${id}/answer?userId=${user?.id}`, {
             <div className={styles.testTitle}>{activeTest?.title || 'Mock Test'}</div>
             <div className={styles.testSubtitle}>Secure CBT Portal</div>
           </div>
-          {isDemoMode && <span className={styles.demoTag}>Demo</span>}
         </div>
 
         {/* Section tabs (only if multi-section) */}

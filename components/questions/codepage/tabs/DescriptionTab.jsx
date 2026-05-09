@@ -49,9 +49,23 @@ export default function DescriptionTab({ question, testResults, submissions }) {
       </div>
 
       {/* Body */}
-      <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.85, marginBottom: 18 }}>
-        Write a correct solution for the problem. Your code must pass all test cases.
-      </div>
+      {question?.codingPayload?.problemStatement && (
+  <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.85, marginBottom: 18 }}>
+    {question.codingPayload.problemStatement}
+  </div>
+)}
+{question?.codingPayload?.inputFormat && (
+  <>
+    <div className="cp-section-label">Input Format</div>
+    <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.75, marginBottom: 14 }}>{question.codingPayload.inputFormat}</div>
+  </>
+)}
+{question?.codingPayload?.outputFormat && (
+  <>
+    <div className="cp-section-label">Output Format</div>
+    <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.75, marginBottom: 14 }}>{question.codingPayload.outputFormat}</div>
+  </>
+)}
 
       {/* Debug snippet */}
       {question?.type === 'code_debug' && question?.codeSnippet && (
@@ -96,11 +110,34 @@ export default function DescriptionTab({ question, testResults, submissions }) {
 
       {/* Constraints */}
       <div className="cp-section-label">Constraints</div>
-      <div className="cp-constraint">Solution must pass all test cases</div>
-      <div className="cp-constraint">Time limit: 10 seconds per test case</div>
-      {question?.codeLanguage && (
-        <div className="cp-constraint">Default language: {question.codeLanguage}</div>
-      )}
+{question?.codingPayload?.constraints
+  ? <div className="cp-constraint">{question.codingPayload.constraints}</div>
+  : <div className="cp-constraint">Solution must pass all visible test cases.</div>
+}
+{question?.codingPayload?.expectedTimeComplexity && (
+  <div className="cp-constraint">Expected Time: {question.codingPayload.expectedTimeComplexity}</div>
+)}
+{question?.codingPayload?.expectedSpaceComplexity && (
+  <div className="cp-constraint">Expected Space: {question.codingPayload.expectedSpaceComplexity}</div>
+)}
+{question?.codingPayload?.realWorldContext && (
+  <>
+    <div className="cp-section-label">Real World Context</div>
+    <div className="cp-constraint" style={{ color: 'var(--accent)', fontStyle: 'italic' }}>
+      💡 {question.codingPayload.realWorldContext}
+    </div>
+  </>
+)}
+{question?.codingPayload?.companyTagsJson?.length > 0 && (
+  <>
+    <div className="cp-section-label">Asked by</div>
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      {question.codingPayload.companyTagsJson.map((c, i) => (
+        <span key={i} className="cp-pill" style={{ color: '#bf5af2', borderColor: '#bf5af230', background: '#bf5af210' }}>🏢 {c}</span>
+      ))}
+    </div>
+  </>
+)}
       {question?.explanation && (
         <>
           <div className="cp-section-label">Notes</div>

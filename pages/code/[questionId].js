@@ -1,22 +1,20 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import './CodePage.css'
+import { useRouter } from 'next/router'
 import api from '../../utils/api'
-import { STARTER } from './constants'
-import { useTimer }  from './hooks/useTimer'
-import { useResize } from './hooks/useResize'
-import TopBar         from './components/TopBar'
-import LeftPanel      from './components/LeftPanel'
-import RightPanel     from './components/RightPanel'
-import ShortcutsModal from './components/ShortcutsModal'
+import { STARTER } from '../../components/questions/codepage/constants'
+import { useTimer } from '../../components/questions/codepage/hooks/useTimer'
+import { useResize } from '../../components/questions/codepage/hooks/useResize'
+import TopBar from '../../components/questions/codepage/TopBar'
+import LeftPanel from '../../components/questions/codepage/LeftPanel'
+import RightPanel from '../../components/questions/codepage/RightPanel'
+import ShortcutsModal from '../../components/questions/codepage/ShortcutsModal'
 
 export default function CodePage() {
-  const { questionId } = useParams()
-  const navigate       = useNavigate()
-  const location       = useLocation()
+  const router = useRouter()
+  const { questionId } = router.query
 
-  const [question,  setQuestion]  = useState(location.state?.question || null)
-  const [loading,   setLoading]   = useState(!location.state?.question)
+  const [question, setQuestion] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [error,     setError]     = useState('')
   const [language,    setLanguage]    = useState('python')
   const [theme,       setTheme]       = useState('bb-dark')
@@ -42,19 +40,20 @@ export default function CodePage() {
   const editorRef = useRef(null)
 
   useEffect(() => {
-    if (question) { initCode(question); return }
+    if (!questionId) return
     ;(async () => {
       try {
         const res = await api.get(`/questions/${questionId}`)
-        setQuestion(res.data)
-        initCode(res.data)
+        const payload = res.data?.data || res.data
+        setQuestion(payload)
+        initCode(payload)
       } catch {
         setError('Failed to load question')
       } finally {
         setLoading(false)
       }
     })()
-  }, [questionId]) // eslint-disable-line
+  }, [questionId])
 
   const initCode = (q) => {
     const lang = q.codeLanguage || 'python'
@@ -90,7 +89,7 @@ export default function CodePage() {
     setConsoleOutput('')
     setActiveBottomTab('results')
     try {
-      const res = await api.post('/code/run', { code, language, questionId: question._id })
+      const res = await api.post('/code/run', { code, language, questionId: question.id || question._id })
       setTestResults(res.data.results || [])
       setAllPassed(res.data.allPassed)
       const out = (res.data.results || [])
@@ -111,7 +110,7 @@ export default function CodePage() {
     setSubmitting(true)
     setActiveBottomTab('results')
     try {
-      const res = await api.post('/code/run', { code, language, questionId: question._id })
+      const res = await api.post('/code/run', { code, language, questionId: question.id || question._id })
       setTestResults(res.data.results || [])
       setAllPassed(res.data.allPassed)
       setSubmitted(true)
@@ -123,7 +122,7 @@ export default function CodePage() {
         total:   (res.data.results || []).length,
         verdict: res.data.allPassed ? 'Accepted' : 'Wrong Answer',
       }, ...prev])
-      await api.post('/questions/check', { questionId: question._id, answer: res.data.allPassed })
+      await api.post('/questions/check', { questionId: question.id || question._id, answer: res.data.allPassed })
     } catch (err) {
       setTestResults([{ label: 'Error', passed: false, error: err.response?.data?.error || 'Submission failed' }])
       setAllPassed(false)
@@ -159,7 +158,7 @@ export default function CodePage() {
     <div className="cp-center-state">
       <div style={{ fontSize: 38 }}>⚠️</div>
       <div style={{ color: 'var(--red)', fontSize: 15 }}>{error}</div>
-      <button onClick={() => navigate(-1)} className="cp-btn cp-btn-run">← Go back</button>
+      <button onClick={() => router.back()} className="cp-btn cp-btn-run">← Go back</button>
     </div>
   )
 
@@ -177,7 +176,7 @@ export default function CodePage() {
         submitted={submitted}
         hintLoading={hintLoading}
         fullscreen={fullscreen}
-        onBack={() => navigate(-1)}
+        onBack={() => router.back()}
         onRun={handleRun}
         onSubmit={handleSubmit}
         onHint={handleHint}

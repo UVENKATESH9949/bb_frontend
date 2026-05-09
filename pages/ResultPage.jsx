@@ -148,3 +148,7 @@ function ResultPage({ result, questions, qTimes, mockTitle, onRetry, onHome }) {
     </div>
   );
 }
+
+export default function ResultPageRoute() {
+  return null;
+}

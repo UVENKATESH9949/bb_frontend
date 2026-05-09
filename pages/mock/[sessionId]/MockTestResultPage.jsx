@@ -29,39 +29,50 @@ export default function MockTestResultPage() {
   useEffect(() => { if (user) refreshUser() }, [])
 
   useEffect(() => {
-    try {
-      const stored = JSON.parse(sessionStorage.getItem('mockResult') || '{}')
-      const storedState = JSON.parse(sessionStorage.getItem('mockState') || '{}')
-      const resultData = stored.result?.data ?? stored.result ?? null
-      if (resultData?.questions?.length) {
-        setResult(resultData)
-        setTest(stored.test ?? storedState.test ?? null)
-        setIsDemoMode(!!resultData.demoMode)
-        setLoading(false)
-        return
-      }
-      const questions = storedState.test?.questions || []
-      const unwrappedQuestions = questions.map(item => item?.question ?? item)
-      const answers = resultData?.answers || []
+    const loadResult = async () => {
+      try {
+        const stored = JSON.parse(sessionStorage.getItem('mockResult') || '{}')
+        const storedState = JSON.parse(sessionStorage.getItem('mockState') || '{}')
+        sessionStorage.removeItem('mockResult')
+        sessionStorage.removeItem('mockState')
 
-      const mergedQuestions = unwrappedQuestions.map(q => {
-  const answer = answers.find(a => a.questionId === q.id)
-        return {
-          question: q,
-          difficulty: q.difficultyLevel,
-          userAnswer: answer?.userAnswer ?? null,
-          isSkipped: !answer?.isAttempted,
-          isCorrect: answer?.result === 'CORRECT',
-          pointsEarned: answer?.marksAwarded || 0,
+        let resultData = stored.result?.data ?? stored.result ?? null
+        let testData = stored.test ?? storedState.test ?? null
+
+        if (!resultData && id && user?.id) {
+          const res = await api.get(`/mock/${id}/result?userId=${user.id}`)
+          resultData = res.data?.data ?? null
         }
-      })
 
-      setResult(resultData ? { ...resultData, questions: mergedQuestions } : null)
-      setTest(stored.test ?? storedState.test ?? null)
-      setIsDemoMode(!!stored.result?.demoMode)
-    } catch (e) { console.error(e) }
-    setLoading(false)
-  }, [])
+        const questions = testData?.questions || []
+        const unwrappedQuestions = questions.map(item => item?.question ?? item)
+        const answers = resultData?.answers || []
+        const mergedQuestions = unwrappedQuestions.map(q => {
+          const answer = answers.find(a => a.questionId === q.id || a.questionId === q.question?.id)
+          return {
+            question: q?.question ?? q,
+            difficulty: q?.question?.difficultyLevel ?? q.difficultyLevel ?? 'Unknown',
+            subject: q?.question?.subject ?? q.subject,
+            topic: q?.question?.topic ?? q.topic,
+            userAnswer: answer?.userAnswer ?? null,
+            isSkipped: answer ? !answer.isAttempted : true,
+            isCorrect: answer?.result === 'CORRECT',
+            pointsEarned: answer?.marksAwarded ?? 0,
+            timeTakenSeconds: answer?.timeTakenSeconds ?? 0,
+          }
+        })
+
+        setResult(resultData ? { ...resultData, questions: mergedQuestions } : null)
+        setTest(testData)
+        setIsDemoMode(false)
+      } catch (e) {
+        console.error(e)
+      } finally {
+        setLoading(false)
+      }
+    }
+    if (id) loadResult()
+  }, [id, user?.id])
 
   const retakePath = `/mock/select`
 
@@ -69,9 +80,17 @@ export default function MockTestResultPage() {
     if (!loading && !result) router.push('/mock/select')
   }, [loading, result])
 
-  if (!result) return null
+  
+  useEffect(() => {
+  window.history.pushState(null, '', window.location.href)
+  const handlePop = () => router.replace('/mock/select')
+  window.addEventListener('popstate', handlePop)
+  return () => window.removeEventListener('popstate', handlePop)
+}, [])
 
-  const pct = result.accuracyPercentage ?? result.accuracy ?? 0
+if (!result) return null
+
+const pct = Math.round(result.accuracyPercentage ?? result.accuracy ?? 0)
   const timeMins = Math.floor((result.durationSeconds || 0) / 60)
   const timeSecs = (result.durationSeconds || 0) % 60
 
@@ -81,7 +100,11 @@ export default function MockTestResultPage() {
   const questions = result.questions || []
   const byDiff = {}
   questions.forEach(qa => {
-    const d = qa.difficulty || qa.question?.difficultyLevel || 'Unknown'
+  const raw = qa.difficulty || qa.question?.difficultyLevel || 'LEVEL_1'
+  // normalize LEVEL_1→Easy, LEVEL_2..4→Medium, LEVEL_5..7→Hard, LEVEL_8+→Expert
+  const d = raw.startsWith('LEVEL_')
+    ? +raw.replace('LEVEL_','') <= 2 ? 'Easy' : +raw.replace('LEVEL_','') <= 5 ? 'Medium' : +raw.replace('LEVEL_','') <= 8 ? 'Hard' : 'Expert'
+    : raw
     if (!byDiff[d]) byDiff[d] = { correct: 0, total: 0 }
     byDiff[d].total += 1
     if (qa.isCorrect) byDiff[d].correct += 1
@@ -95,17 +118,17 @@ export default function MockTestResultPage() {
   const allAnswers = questions // already merged
   const wrongAnswers = questions.filter(qa => !qa.isCorrect && !qa.isSkipped)
   const qTimes = questions.map(qa =>
-    qa.timeTakenMs ||
-    (qa.timeTakenSeconds != null ? qa.timeTakenSeconds * 1000 : 0) ||
-    (qa.question?.timeTakenMs) ||
-    0
-  )
+  (qa.timeTakenSeconds != null && qa.timeTakenSeconds > 0 ? qa.timeTakenSeconds * 1000 : null) ??
+  qa.timeTakenMs ??
+  qa.question?.timeTakenMs ??
+  0
+)
   const avgMs = qTimes.length > 0 ? Math.round(qTimes.reduce((a, b) => a + b, 0) / qTimes.length) : 0
   const totalMsNum = result.durationSeconds ? result.durationSeconds * 1000 : 0
 
   const topicMap = {}
   wrongAnswers.forEach(qa => {
-    const t = qa.question?.type || 'General'
+    const t = qa.question?.topic || qa.topic || qa.question?.subject || 'General'
     if (!topicMap[t]) topicMap[t] = { wrong: 0, total: 0 }
     topicMap[t].wrong += 1; topicMap[t].total += 1
   })
@@ -164,7 +187,7 @@ export default function MockTestResultPage() {
     if (!user || history.length > 0) return
     setHistoryLoading(true)
     try {
-      const res = await api.get(`/practice/history?subject=${test?.subject || ''}&limit=5`)
+      const res = await api.get(`/mock/history?userId=${user.id}`)
       setHistory(res.data?.data || [])
     } catch { setHistory([]) }
     finally { setHistoryLoading(false) }

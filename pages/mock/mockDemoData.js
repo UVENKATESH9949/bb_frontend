@@ -5,3 +5,7 @@ const normalizedDemo = normalizeMockResponse(demoResponse)
 
 export const mockDemoTest = normalizedDemo.test
 export const mockDemoAttempt = normalizedDemo.attempt
+
+export default function MockDemoDataPage() {
+  return null
+}

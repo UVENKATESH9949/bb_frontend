@@ -58,6 +58,12 @@ export default function AdminLayout({ children, title = 'Admin Panel' }) {
     return router.pathname.startsWith(href);
   };
 
+  const closeSidebarOnMobile = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
+  };
+
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
@@ -74,6 +80,15 @@ export default function AdminLayout({ children, title = 'Admin Panel' }) {
 
   return (
     <div className={styles.shell}>
+      <button
+        className={styles.mobileToggle}
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        title="Toggle menu"
+        aria-label="Toggle menu"
+      >
+        {sidebarOpen ? '✕' : '☰'}
+      </button>
+
       {/* ── Sidebar ── */}
       <aside className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : styles.sidebarClosed}`}>
         {/* Brand */}
@@ -99,6 +114,7 @@ export default function AdminLayout({ children, title = 'Admin Panel' }) {
                   key={link.href}
                   href={link.href}
                   className={`${styles.navLink} ${isActive(link.href) ? styles.navLinkActive : ''}`}
+                  onClick={closeSidebarOnMobile}
                 >
                   <span className={styles.navIcon}>{link.icon}</span>
                   {sidebarOpen && <span className={styles.navLabel}>{link.label}</span>}
